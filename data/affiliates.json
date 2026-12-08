@@ -1,8 +1,8 @@
 {
   "_comment": "Replace url values with your approved affiliate tracking links (set isAffiliate: true). All outbound links automatically receive rel='nofollow sponsored noopener noreferrer'.",
   "systeme-io": {
-    "url": "https://systeme.io/pricing",
-    "isAffiliate": false,
+    "url": "https://systeme.io/?sa=sa028836335284bd670a3ae2d63d47f6d865622189",
+    "isAffiliate": true,
     "ctaLabel": "Start Free on Systeme.io →",
     "signupPortal": "https://systeme.io/affiliate-program",
     "tier": "Tier A (60% LIFETIME recurring, instant approval, PayPal/Wise)"
