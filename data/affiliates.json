@@ -33,7 +33,7 @@
     "isAffiliate": false,
     "ctaLabel": "View GetResponse →",
     "signupPortal": "https://www.getresponse.com/affiliate-programs",
-    "tier": "Tier A (33%-60% recurring, PayPal/Wire)"
+    "tier": "Editorial Benchmark (PartnerStack declined — direct pricing link)"
   },
   "kajabi": {
     "url": "https://kajabi.com/pricing",
@@ -48,5 +48,19 @@
     "ctaLabel": "Check Mailchimp →",
     "signupPortal": "https://mailchimp.com/",
     "tier": "Editorial Benchmark (Legacy tier-shock reference)"
+  },
+  "brevo": {
+    "url": "https://www.brevo.com/pricing/",
+    "isAffiliate": false,
+    "ctaLabel": "Explore Brevo →",
+    "signupPortal": "https://www.brevo.com/affiliates/",
+    "tier": "Tier A (Volume-based ESP, direct affiliate program)"
+  },
+  "substack": {
+    "url": "https://substack.com/going-paid",
+    "isAffiliate": false,
+    "ctaLabel": "View Substack Terms →",
+    "signupPortal": "https://substack.com/",
+    "tier": "Editorial Benchmark (10% revenue-share reference)"
   }
 }

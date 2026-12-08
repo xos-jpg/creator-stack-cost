@@ -18,6 +18,7 @@ import os
 import shutil
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -109,6 +110,7 @@ def render_layout(
         <a href="/#calculator"{nav_attr('/#calculator')}>Calculator</a>
         <a href="/#tiers">Subscriber Tiers</a>
         <a href="/#comparisons">Comparisons</a>
+        <a href="/about/"{nav_attr('/about/')}>About</a>
         <a href="/updates/"{nav_attr('/updates/')}>Updates</a>
         <a href="/disclosure/"{nav_attr('/disclosure/')}>Disclosure</a>
       </nav>
@@ -124,6 +126,8 @@ def render_layout(
         Prices and transaction fees are informational; always verify final billing terms on the provider's official checkout page.
       </div>
       <div class="footer-links">
+        <a href="/about/">About &amp; Methodology</a>
+        <a href="/contact/">Contact</a>
         <a href="/updates/">Changelog</a>
         <a href="/disclosure/">Affiliate Disclosure</a>
         <a href="/privacy/">Privacy (No Cookies)</a>
@@ -192,7 +196,7 @@ def build_index(
           </div>
           <div class="dir-item-meta">${min(p['priceMonthly'] for p in a['plans']):.0f} vs ${min(p['priceMonthly'] for p in b['plans']):.0f}/mo</div>
         </a>"""
-        for a, b in pairs[:12]
+        for a, b in pairs
     )
 
     recent_updates = "\n".join(
@@ -217,9 +221,9 @@ def build_index(
 
     body = f"""
     <section class="hero hero-compact">
-      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {len(providers)} Platforms &middot; {len(tiers)} Tier Guides &middot; Zero Cookies</div>
+      <div class="kicker">Updated {esc(last_verified)} &middot; {len(providers)} Platforms &middot; {len(tiers)} Tier Guides &middot; {len(pairs)} Comparisons</div>
       <h1>Creator Email, Newsletter &amp; Course Cost Calculator</h1>
-      <p>Slide your subscriber count, digital product sales, and courses to compare all-in monthly costs across <strong>Systeme.io, Kit, Beehiiv, MailerLite, GetResponse, Mailchimp, and Kajabi</strong>.</p>
+      <p>Slide your subscriber count, digital product or paid-newsletter revenue, and courses to compare all-in monthly costs across <strong>Systeme.io, Kit, Beehiiv, MailerLite, Brevo, Substack, GetResponse, Mailchimp, and Kajabi</strong>.</p>
     </section>
 
     <section class="section" id="calculator">
@@ -227,7 +231,10 @@ def build_index(
         <aside class="calc-panel" aria-label="Creator stack configuration">
           <div class="panel-head">
             <h2 class="panel-title">1. Your Creator Stack</h2>
-            <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+            <div class="panel-actions">
+              <button type="button" class="reset-btn" id="copy-calc-link">Copy Link</button>
+              <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+            </div>
           </div>
           <p class="panel-sub">Pick a subscriber milestone or adjust sliders below.</p>
           <div class="chip-grid" id="tier-chips"></div>
@@ -235,7 +242,7 @@ def build_index(
           <div class="controls-stack">
             <div class="control">
               <label for="min-subs">Active Subscribers <span id="subs-val">10,000 subs</span></label>
-              <input id="min-subs" type="range" min="1000" max="100000" step="1000" value="10000" />
+              <input id="min-subs" type="range" min="250" max="100000" step="250" value="10000" />
             </div>
             <div class="control">
               <label for="monthly-sales">Digital Product Sales <span id="sales-val">$1,500/mo</span></label>
@@ -272,6 +279,17 @@ def build_index(
           <div class="summary-strip" id="savings-banner">Calculating migration savings...</div>
           <div class="verdict-grid" id="verdict-cards"></div>
 
+          <div class="curve-card" id="curve-card" aria-label="Subscriber scaling cost curve">
+            <div class="curve-head">
+              <div>
+                <h2 class="section-title">Subscriber Scaling Cost Curve</h2>
+                <span class="section-sub">All-in monthly cost from 1k to 50k subscribers at your current sales &amp; course settings</span>
+              </div>
+              <div class="curve-legend" id="curve-legend"></div>
+            </div>
+            <div class="curve-wrap" id="curve-svg-wrap"></div>
+          </div>
+
           <div class="section-header">
             <h2 class="section-title">All-In Monthly Cost Matrix</h2>
             <span class="section-sub">Sorted strictly by Base Plan + Commerce Fees</span>
@@ -305,7 +323,7 @@ def build_index(
       <div class="dir-toolbar">
         <div class="dir-tabs" role="tablist" aria-label="Browse tier guides and comparisons">
           <button type="button" class="dir-tab active" role="tab" aria-selected="true" data-dir-tab="tiers">Subscriber Tier Guides ({len(tiers)})</button>
-          <button type="button" class="dir-tab" role="tab" aria-selected="false" data-dir-tab="comparisons">Platform Comparisons ({min(12, len(pairs))})</button>
+          <button type="button" class="dir-tab" role="tab" aria-selected="false" data-dir-tab="comparisons">Platform Comparisons ({len(pairs)})</button>
         </div>
         <input type="search" class="dir-search" id="directory-filter" placeholder="Filter tiers or platforms..." aria-label="Filter guides and comparisons" />
       </div>
@@ -330,8 +348,8 @@ def build_index(
     <script id="catalog-data" type="application/json">{catalog_json}</script>
     """
     return render_layout(
-        title=f"{SITE_NAME} — Creator Email, Newsletter & Course Pricing Calculator (Systeme.io, Kit, Beehiiv)",
-        description="Compare true subscriber-tier pricing and hidden transaction fees across Systeme.io, Kit (ConvertKit), Beehiiv, MailerLite, GetResponse, Mailchimp, and Kajabi.",
+        title=f"{SITE_NAME} — Creator Email, Newsletter & Course Pricing Calculator (Systeme.io, Kit, Beehiiv, Brevo)",
+        description="Compare true subscriber-tier pricing, email-volume tiers, and hidden transaction fees across Systeme.io, Kit, Beehiiv, MailerLite, Brevo, Substack, GetResponse, Mailchimp, and Kajabi.",
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
@@ -376,6 +394,7 @@ def build_tier_page(
               <div>
                 <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-accent">0% Fee</span>' if prov.get('txFeePct', 0) == 0 else '')}
                 <div class="prov-sub">{esc(prov['perk'])}</div>
+                {f'<div class="prov-trap">Note: {esc(prov["billingTrap"])}</div>' if prov.get('billingTrap') else ''}
               </div>
             </div>
           </td>
@@ -389,6 +408,12 @@ def build_tier_page(
         for i, (total, base, tx, prov, plan, aff) in enumerate(rows)
     )
 
+    calc_qs = urlencode({
+        "subs": t["subscribers"],
+        "sales": t["monthlySales"],
+        "courses": t["courses"],
+        "cat": t["category"],
+    })
     body = f"""
     <section class="hero">
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -398,9 +423,12 @@ def build_tier_page(
         <span>/</span>
         <span>{esc(t['name'])}</span>
       </nav>
-      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {esc(t['category'])}</div>
+      <div class="kicker">Updated {esc(last_verified)} &middot; {esc(t['category'])}</div>
       <h1>{esc(t['name'])} (2026)</h1>
       <p>{esc(t['summary'])}</p>
+      <div class="hero-actions">
+        <a class="btn-secondary" href="/?{esc(calc_qs)}#calculator">Customize this stack in Calculator &rarr;</a>
+      </div>
       <div class="stat-strip">
         <div class="stat-cell"><span class="stat-label">Subscribers</span><span class="stat-val">{t['subscribers']:,}</span></div>
         <div class="stat-cell"><span class="stat-label">Monthly Sales</span><span class="stat-val">${t['monthlySales']:,}</span></div>
@@ -460,11 +488,72 @@ def build_compare_page(
     aff_a = affiliates.get(a["id"], {"url": "#", "ctaLabel": f"Visit {a['name']} →"})
     aff_b = affiliates.get(b["id"], {"url": "#", "ctaLabel": f"Visit {b['name']} →"})
 
-    res_a10 = cheapest_plan_for(a, 10000, 0, 0, "All")
-    res_b10 = cheapest_plan_for(b, 10000, 0, 0, "All")
-    cost_a10 = res_a10[3] if res_a10 else 0.0
-    cost_b10 = res_b10[3] if res_b10 else 0.0
-    cheaper_10k = a["name"] if cost_a10 <= cost_b10 else b["name"]
+    def tier_cost(prov: dict[str, Any], subs: int) -> float | None:
+        res = cheapest_plan_for(prov, subs, 0, 0, "All")
+        return res[3] if res else None
+
+    cost_a1 = tier_cost(a, 1000)
+    cost_b1 = tier_cost(b, 1000)
+    cost_a10 = tier_cost(a, 10000)
+    cost_b10 = tier_cost(b, 10000)
+    cost_a50 = tier_cost(a, 50000)
+    cost_b50 = tier_cost(b, 50000)
+
+    def fmt_price(val: float | None) -> str:
+        return f"${val:.0f}/mo" if val is not None else "Custom"
+
+    def winner_label(va: float | None, vb: float | None) -> str:
+        if va is None and vb is None:
+            return "Contact sales"
+        if va is None:
+            return f"{b['name']} ({fmt_price(vb)})"
+        if vb is None:
+            return f"{a['name']} ({fmt_price(va)})"
+        if va < vb:
+            return f"{a['name']} saves ${(vb - va) * 12:,.0f}/yr"
+        if vb < va:
+            return f"{b['name']} saves ${(va - vb) * 12:,.0f}/yr"
+        return f"Tie ({fmt_price(va)})"
+
+    cheaper_10k = a["name"] if (cost_a10 or 999999) <= (cost_b10 or 999999) else b["name"]
+    fee_a_pct = a.get("txFeePct", 0.0) * 100
+    fee_b_pct = b.get("txFeePct", 0.0) * 100
+
+    faqs = [
+        (
+            f"Is {a['name']} or {b['name']} cheaper at 10,000 subscribers?",
+            f"At 10,000 subscribers (base monthly billing), {a['name']} starts at {fmt_price(cost_a10)} and {b['name']} starts at {fmt_price(cost_b10)}. {winner_label(cost_a10, cost_b10)} before commerce transaction fees.",
+        ),
+        (
+            f"Do {a['name']} or {b['name']} charge transaction fees on digital products or paid subscriptions?",
+            f"{a['name']} charges a {fee_a_pct:.1f}% platform fee and {b['name']} charges a {fee_b_pct:.1f}% platform fee on top of standard Stripe/PayPal processing.",
+        ),
+        (
+            f"What are the main billing gotchas to watch for with {a['name']} vs {b['name']}?",
+            f"For {a['name']}: {a.get('billingTrap', a['billingModel'])}. For {b['name']}: {b.get('billingTrap', b['billingModel'])}.",
+        ),
+    ]
+    faq_schema = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": ans},
+                }
+                for q, ans in faqs
+            ],
+        }
+    )
+    faq_html = "\n".join(
+        f"""<div class="faq-item">
+          <h3>{esc(q)}</h3>
+          <p>{esc(ans)}</p>
+        </div>"""
+        for q, ans in faqs
+    )
 
     def plan_rows(prov: dict[str, Any]) -> str:
         rows_out = []
@@ -484,9 +573,17 @@ def build_compare_page(
         <span>/</span>
         <span>{esc(a['name'])} vs {esc(b['name'])}</span>
       </nav>
-      <div class="kicker"><span class="kicker-dot"></span>Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
+      <div class="kicker">Head-to-Head Comparison &middot; Updated {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
-      <p>Side-by-side comparison of subscriber tiers, transaction fees, and course hosting. At 10,000 subscribers, <strong>{esc(cheaper_10k)}</strong> delivers the lower base monthly price.</p>
+      <p>Side-by-side comparison of subscriber tiers, hidden billing traps, transaction fees, and course hosting. At 10,000 subscribers, <strong>{esc(cheaper_10k)}</strong> delivers the lower base monthly price.</p>
+      <div class="stat-strip">
+        <div class="stat-cell"><span class="stat-label">At 1,000 Subs</span><span class="stat-val">{esc(winner_label(cost_a1, cost_b1))}</span></div>
+        <div class="stat-cell"><span class="stat-label">At 10,000 Subs</span><span class="stat-val">{esc(winner_label(cost_a10, cost_b10))}</span></div>
+        <div class="stat-cell"><span class="stat-label">At 50,000 Subs</span><span class="stat-val">{esc(winner_label(cost_a50, cost_b50))}</span></div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-secondary" href="/?subs=10000&amp;sales=1000&amp;courses=0#calculator">Test your exact list size in Calculator &rarr;</a>
+      </div>
     </section>
 
     <section class="section">
@@ -502,9 +599,13 @@ def build_compare_page(
           <tbody>
             <tr><td><strong>Category</strong></td><td>{esc(a['category'])}</td><td>{esc(b['category'])}</td></tr>
             <tr><td><strong>Best For</strong></td><td>{esc(a['bestFor'])}</td><td>{esc(b['bestFor'])}</td></tr>
-            <tr><td><strong>Digital Product Fee</strong></td><td class="mono">{(a.get('txFeePct', 0) * 100):.1f}%</td><td class="mono">{(b.get('txFeePct', 0) * 100):.1f}%</td></tr>
+            <tr><td><strong>Billing Model</strong></td><td>{esc(a['billingModel'])}</td><td>{esc(b['billingModel'])}</td></tr>
+            <tr><td><strong>Billing Trap / Watch-Out</strong></td><td>{esc(a.get('billingTrap', 'None noted'))}</td><td>{esc(b.get('billingTrap', 'None noted'))}</td></tr>
+            <tr><td><strong>Digital Product / Sub Fee</strong></td><td class="mono">{fee_a_pct:.1f}%</td><td class="mono">{fee_b_pct:.1f}%</td></tr>
             <tr><td><strong>Native Courses</strong></td><td>{'Yes' if a.get('includesCourses') else 'No'}</td><td>{'Yes' if b.get('includesCourses') else 'No'}</td></tr>
-            <tr><td><strong>10,000 Subscribers</strong></td><td class="mono"><strong>${cost_a10:.0f}/mo</strong></td><td class="mono"><strong>${cost_b10:.0f}/mo</strong></td></tr>
+            <tr><td><strong>1,000 Subscribers</strong></td><td class="mono">{fmt_price(cost_a1)}</td><td class="mono">{fmt_price(cost_b1)}</td></tr>
+            <tr><td><strong>10,000 Subscribers</strong></td><td class="mono"><strong>{fmt_price(cost_a10)}</strong></td><td class="mono"><strong>{fmt_price(cost_b10)}</strong></td></tr>
+            <tr><td><strong>50,000 Subscribers</strong></td><td class="mono">{fmt_price(cost_a50)}</td><td class="mono">{fmt_price(cost_b50)}</td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
               <td><a class="btn-row" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
@@ -542,6 +643,12 @@ def build_compare_page(
           <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
         </div>
       </div>
+
+      <section class="faq-section">
+        <h2 class="section-title" style="margin-bottom:12px;">Frequently Asked Questions</h2>
+        <div class="faq-list">{faq_html}</div>
+      </section>
+
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
@@ -549,10 +656,11 @@ def build_compare_page(
     """
     return render_layout(
         title=f"{a['name']} vs {b['name']} Pricing & Fees (2026) — {SITE_NAME}",
-        description=f"Compare {a['name']} (${cost_a10:.0f}/mo at 10k subs) vs {b['name']} (${cost_b10:.0f}/mo at 10k subs) across subscriber curves, transaction fees, and courses.",
+        description=f"Compare {a['name']} ({fmt_price(cost_a10)} at 10k subs) vs {b['name']} ({fmt_price(cost_b10)} at 10k subs) across subscriber curves, transaction fees, and courses.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=f'<script type="application/ld+json">{faq_schema}</script>',
     )
 
 
@@ -573,14 +681,14 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
         <span>Updates</span>
       </nav>
       <h1>Automated Pricing Verification Changelog</h1>
-      <p>Our scheduled daily sync job checks official creator platform pricing pages and logs verified updates below.</p>
+      <p>Official creator platform pricing pages are checked regularly; changes are logged below.</p>
     </section>
     <section class="section">
       <div class="timeline">{items}</div>
     </section>
     """
     return render_layout(
-        title=f"Live Updates & Pricing Changelog — {SITE_NAME}",
+        title=f"Pricing Changelog — {SITE_NAME}",
         description=f"Automated log of email marketing and creator platform pricing updates tracked by {SITE_NAME}.",
         canonical_path="/updates/",
         body_html=body,
@@ -619,6 +727,86 @@ def build_disclosure_page(last_verified: str) -> str:
     )
 
 
+def build_about_page(last_verified: str, provider_count: int) -> str:
+    body = f"""
+    <section class="hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>About &amp; Methodology</span>
+      </nav>
+      <h1>About {SITE_NAME} &amp; Pricing Methodology</h1>
+      <p>How we model all-in creator software costs across {provider_count} email, newsletter, and course platforms without pay-to-rank bias.</p>
+    </section>
+    <section class="section">
+      <div class="prose">
+        <h2>Why We Built This Index</h2>
+        <p>Most email marketing comparison posts quote entry-level "$9/mo" teaser rates while hiding what actually happens at 5,000, 10,000, or 50,000 subscribers&mdash;or how a 3.5% to 10% platform commerce cut quietly exceeds the software subscription itself. <strong>{SITE_NAME}</strong> is an independent, static pricing index built to make those curves transparent in seconds.</p>
+
+        <h2>All-In Monthly Cost Formula</h2>
+        <p>Every platform row in the calculator and tier guides is computed deterministically using:</p>
+        <ul>
+          <li><strong>All-In Monthly Cost</strong> = <code>Lowest Qualifying Base Plan</code> + <code>(Monthly Sales &times; Platform Transaction Fee %)</code>.</li>
+          <li><strong>Qualifying Plan Filter:</strong> A plan only qualifies if its subscriber cap is &ge; your active subscriber count and its course limit is &ge; your hosted course count.</li>
+          <li><strong>Volume-Based Normalization (Brevo):</strong> For email-volume platforms that charge per email sent rather than per stored contact, we map subscriber counts assuming a standard weekly newsletter cadence (~4 emails per subscriber per month).</li>
+          <li><strong>Stripe / PayPal Processing:</strong> Standard payment processor fees (~2.9% + $0.30) apply across all platforms and are excluded so platform-specific markups (0% vs 3.5% vs 10%) stand out cleanly.</li>
+        </ul>
+
+        <h2>Verification &amp; Editorial Independence</h2>
+        <ul>
+          <li><strong>Regular Pricing Checks:</strong> Official public pricing pages are monitored for tier changes and logged on the <a href="/updates/">Changelog</a>.</li>
+          <li><strong>Strict Cost Ordering:</strong> Rankings are sorted strictly by total all-in monthly cost. We include non-affiliate editorial benchmarks (such as Mailchimp, Substack, and GetResponse) so comparisons remain complete and honest.</li>
+          <li><strong>Spot an Outdated Tier?</strong> Reach out via our <a href="/contact/">Contact &amp; Corrections</a> page and we will audit and update the bracket.</li>
+        </ul>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"About & Methodology — {SITE_NAME}",
+        description=f"Independent pricing methodology, volume normalization rules, and editorial standards behind {SITE_NAME}.",
+        canonical_path="/about/",
+        body_html=body,
+        last_verified=last_verified,
+    )
+
+
+def build_contact_page(last_verified: str) -> str:
+    body = f"""
+    <section class="hero">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Contact</span>
+      </nav>
+      <h1>Contact &amp; Pricing Corrections</h1>
+      <p>Report a pricing bracket change, request a new creator platform, or inquire about affiliate partnerships.</p>
+    </section>
+    <section class="section">
+      <div class="prose">
+        <h2>Pricing Updates &amp; Bug Reports</h2>
+        <p>Creator platforms frequently adjust subscriber caps, annual discount rates, and commerce fees. If you spot a discrepancy on any tier guide or comparison page, please include:</p>
+        <ul>
+          <li>The platform name and specific plan tier (e.g., 10,000 subscribers, monthly vs. annual).</li>
+          <li>A link to the official public pricing page or announcement.</li>
+        </ul>
+        <h2>How to Reach Us</h2>
+        <ul>
+          <li><strong>Email:</strong> <a href="mailto:tan.vincentchristian@gmail.com">tan.vincentchristian@gmail.com</a> (Pricing corrections, platform additions, and SaaS partnership inquiries).</li>
+          <li><strong>Response Window:</strong> Pricing corrections are typically verified and published within 48 hours and logged on the <a href="/updates/">Updates Changelog</a>.</li>
+          <li><strong>Editorial Policy:</strong> We do not accept paid placements, sponsored rankings, or link exchanges. Read our full <a href="/disclosure/">Affiliate Disclosure</a>.</li>
+        </ul>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"Contact & Corrections — {SITE_NAME}",
+        description=f"Contact {SITE_NAME} for pricing bracket corrections, platform requests, or SaaS affiliate partnerships.",
+        canonical_path="/contact/",
+        body_html=body,
+        last_verified=last_verified,
+    )
+
+
 def build_privacy_page(last_verified: str) -> str:
     body = f"""
     <section class="hero">
@@ -627,14 +815,14 @@ def build_privacy_page(last_verified: str) -> str:
         <span>/</span>
         <span>Privacy Policy</span>
       </nav>
-      <h1>Privacy Policy (Zero Cookies, Zero PII)</h1>
+      <h1>Privacy Policy</h1>
     </section>
     <section class="section">
       <div class="prose">
         <p><strong>{SITE_NAME}</strong> is a static website built for maximum privacy:</p>
         <ul>
           <li><strong>No accounts or forms:</strong> We never collect emails, names, or payment information.</li>
-          <li><strong>Zero tracking cookies:</strong> All subscriber and revenue fee math runs 100% locally in your browser with zero advertising cookies.</li>
+          <li><strong>Zero tracking cookies:</strong> No tracking or advertising cookies are used.</li>
           <li><strong>Cookieless aggregate analytics:</strong> We use Cloudflare Web Analytics solely to count aggregate pageviews without cross-site tracking.</li>
           <li><strong>Third-party links:</strong> Clicking an outbound provider link subjects you to that provider's privacy policy.</li>
         </ul>
@@ -681,6 +869,8 @@ def main() -> int:
         write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, affiliates, last_verified))
 
     for static_path, builder in [
+        ("/about/", build_about_page(last_verified, len(providers))),
+        ("/contact/", build_contact_page(last_verified)),
         ("/updates/", build_updates_page(changelog, last_verified)),
         ("/disclosure/", build_disclosure_page(last_verified)),
         ("/privacy/", build_privacy_page(last_verified)),

@@ -2,6 +2,18 @@
   "lastSynced": "2026-12-08",
   "tiers": [
     {
+      "slug": "500-subscribers",
+      "name": "Best Free & Starter Email Stack for 500 Subscribers",
+      "shortLabel": "500 Subs (Free)",
+      "category": "All",
+      "summary": "Compare $0 free tiers and starter plans at 500 subscribers across Systeme.io, Beehiiv, Brevo, MailerLite, Kit, and Substack.",
+      "subscribers": 500,
+      "monthlySales": 0,
+      "courses": 0,
+      "sizingNotes": "At 500 subscribers, you should pay $0/mo. Systeme.io Free (up to 2,000 contacts + automations), Beehiiv Free (up to 2,500 subs), and Substack ($0 for free newsletters) cost nothing, while MailerLite and Mailchimp tightened free caps to 250 contacts.",
+      "migrationTip": "Pick a free plan that still stays affordable at 5,000–10,000 subscribers so you do not have to migrate twice."
+    },
+    {
       "slug": "1000-subscribers",
       "name": "Email & Creator Stack Cost for 1,000 Subscribers",
       "shortLabel": "1,000 Subs",
@@ -216,6 +228,18 @@
       "courses": 5,
       "sizingNotes": "Migrating a 5-course, 10k-subscriber business from Kajabi Growth ($249/mo) to Systeme.io Webinar ($47/mo) saves $2,424/year with zero transaction fees and unlimited email sends.",
       "migrationTip": "Run both platforms in parallel for 14 days during migration and redirect your custom domain only after test checkouts pass."
+    },
+    {
+      "slug": "migrate-from-substack-paid",
+      "name": "Leave Substack 10% Fee Calculator ($2,000/mo Paid Newsletter)",
+      "shortLabel": "Leave Substack",
+      "category": "All",
+      "summary": "See the exact break-even point where Substack's 10% revenue cut costs more than flat-rate Beehiiv or Systeme.io.",
+      "subscribers": 5000,
+      "monthlySales": 2000,
+      "courses": 0,
+      "sizingNotes": "On $2,000/mo in paid newsletter revenue, Substack's 10% platform fee takes $200/mo ($2,400/yr) on top of Stripe fees. Moving to Beehiiv Lite ($109/mo, 0% cut) saves $1,092/yr, and Systeme.io Startup ($17/mo, 0% cut) saves $2,196/yr.",
+      "migrationTip": "Once your paid newsletter passes $1,000/mo in recurring revenue, switching to a 0%-fee platform pays for itself immediately."
     }
   ]
 }

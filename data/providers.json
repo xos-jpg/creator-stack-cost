@@ -10,6 +10,7 @@
       "txFeePct": 0.0,
       "includesCourses": true,
       "billingModel": "Flat Contact Tiers \u2022 0% Transaction Fee",
+      "billingTrap": "No hidden overage fees; Free plan caps at 2,000 contacts and 3 funnels",
       "pricingUrl": "https://systeme.io/pricing",
       "perk": "$97/mo Unlimited contacts, funnels & courses \u2022 0% sales fee",
       "bestFor": "Eliminating subscriber tier-shock with flat unlimited pricing",
@@ -76,6 +77,7 @@
       "txFeePct": 0.035,
       "includesCourses": false,
       "billingModel": "Active Subscriber Tiers + 3.5% Commerce Fee",
+      "billingTrap": "3.5% + $0.30 commerce fee; 10k free plan locks visual automations",
       "pricingUrl": "https://kit.com/pricing",
       "perk": "Creator Network growth \u2022 Visual automations \u2022 Strong deliverability",
       "bestFor": "Professional creators who rely on visual email automations and tagging",
@@ -161,6 +163,7 @@
       "txFeePct": 0.0,
       "includesCourses": false,
       "billingModel": "Subscriber Tiers \u2022 0% Paid Subscription Cut",
+      "billingTrap": "Ad Network and branding removal require Pro ($109\u2013$299+/mo)",
       "pricingUrl": "https://www.beehiiv.com/pricing",
       "perk": "Built-in Ad Network & Boosts \u2022 0% take-rate on paid subs",
       "bestFor": "Media newsletters monetizing via sponsorships, Boosts, and paid subscriptions",
@@ -247,6 +250,7 @@
       "txFeePct": 0.0,
       "includesCourses": false,
       "billingModel": "Active Subscriber Tiers (Comfort / Power)",
+      "billingTrap": "Free plan tightened to 250 subs and 2,500 monthly emails",
       "pricingUrl": "https://www.mailerlite.com/pricing",
       "perk": "Clean drag-and-drop editor \u2022 0% digital product fee \u2022 Affordable 1k\u201310k",
       "bestFor": "Budget-conscious solo creators focused on clean newsletters & automations",
@@ -261,6 +265,16 @@
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
+        {
+          "id": "free-250",
+          "name": "Free (250)",
+          "maxSubs": 250,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 0.0,
+          "priceAnnual": 0.0,
+          "note": "250 subs \u2022 2.5k emails/mo"
+        },
         {
           "id": "comfort-1k",
           "name": "Comfort (1k)",
@@ -333,6 +347,7 @@
       "txFeePct": 0.0,
       "includesCourses": true,
       "billingModel": "List-Size Tiers (Starter / Creator) \u2022 0% Course Fee",
+      "billingTrap": "Courses & webinars locked to Creator tier (+$50\u2013$75/mo over Starter)",
       "pricingUrl": "https://www.getresponse.com/pricing",
       "perk": "Email + AI Course Builder + Webinars \u2022 Unlimited sends",
       "bestFor": "Creators wanting strong email automation plus native courses and webinars",
@@ -449,6 +464,7 @@
       "txFeePct": 0.0,
       "includesCourses": false,
       "billingModel": "Total Stored Contacts (Includes Unsubscribed) + Send Caps",
+      "billingTrap": "Bills for unsubscribed contacts + 10x\u201312x monthly send caps",
       "pricingUrl": "https://mailchimp.com/pricing/marketing/",
       "perk": "Legacy benchmark \u2022 Huge integration ecosystem \u2022 Counts unsubscribed contacts",
       "bestFor": "Traditional SMBs needing legacy e-commerce integrations (expensive for solo creators)",
@@ -462,6 +478,16 @@
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
+        {
+          "id": "free-250",
+          "name": "Free (250)",
+          "maxSubs": 250,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 0.0,
+          "priceAnnual": 0.0,
+          "note": "250 contacts \u2022 500 emails/mo"
+        },
         {
           "id": "std-1k",
           "name": "Standard (1.5k)",
@@ -534,6 +560,7 @@
       "txFeePct": 0.0,
       "includesCourses": true,
       "billingModel": "Premium All-in-One Tiers (Product & Contact Caps)",
+      "billingTrap": "$179/mo floor with 3-product cap; extra 25k contacts cost +$125/mo",
       "pricingUrl": "https://kajabi.com/pricing",
       "perk": "Polished courses, coaching, communities & mobile app \u2022 0% fee",
       "bestFor": "High-ticket coaches and course businesses with $10k+/mo revenue",
@@ -580,6 +607,137 @@
         }
       ],
       "priceFingerprint": "95f1ce79a261"
+    },
+    {
+      "id": "brevo",
+      "name": "Brevo",
+      "badge": "BR",
+      "accent": "#0b996e",
+      "category": "Creator Email",
+      "txFeePct": 0.0,
+      "includesCourses": false,
+      "billingModel": "Monthly Email Volume Tiers (Unlimited Stored Contacts)",
+      "billingTrap": "Free tier capped at 300 emails/day; logo removal costs +$12/mo on Starter",
+      "pricingUrl": "https://www.brevo.com/pricing/",
+      "perk": "Pay per email sent, not per contact \u2022 Unlimited stored contacts",
+      "bestFor": "Large lists that email weekly or monthly without paying for idle subscribers",
+      "pros": [
+        "Unlimited stored contacts on all plans\u2014billed strictly by monthly email send volume",
+        "Starts at $9/mo for 5,000 emails/mo, undercutting contact-metered ESPs for infrequent senders",
+        "Includes transactional SMTP, basic CRM, and WhatsApp/SMS add-ons"
+      ],
+      "cons": [
+        "High-frequency daily newsletters burn through monthly send quotas quickly",
+        "Removing Brevo branding on Starter costs an extra $12/mo add-on"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free (300/day)",
+          "maxSubs": 250,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 0.0,
+          "priceAnnual": 0.0,
+          "note": "300 emails/day \u2022 Unlimited contacts"
+        },
+        {
+          "id": "starter-5k",
+          "name": "Starter (5k sends)",
+          "maxSubs": 1000,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 9.0,
+          "priceAnnual": 8.0,
+          "note": "5k emails/mo (~1k weekly subs)"
+        },
+        {
+          "id": "starter-20k",
+          "name": "Starter (20k sends)",
+          "maxSubs": 5000,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 29.0,
+          "priceAnnual": 26.0,
+          "note": "20k emails/mo (~5k weekly subs)"
+        },
+        {
+          "id": "starter-40k",
+          "name": "Starter (40k sends)",
+          "maxSubs": 10000,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 49.0,
+          "priceAnnual": 44.0,
+          "note": "40k emails/mo (~10k weekly subs)"
+        },
+        {
+          "id": "starter-100k",
+          "name": "Starter (100k sends)",
+          "maxSubs": 25000,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 69.0,
+          "priceAnnual": 62.0,
+          "note": "100k emails/mo (~25k weekly subs)"
+        },
+        {
+          "id": "business-200k",
+          "name": "Business (200k sends)",
+          "maxSubs": 50000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 189.0,
+          "priceAnnual": 170.0,
+          "note": "200k emails/mo + automations"
+        },
+        {
+          "id": "business-400k",
+          "name": "Business (400k sends)",
+          "maxSubs": 100000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 359.0,
+          "priceAnnual": 323.0,
+          "note": "400k emails/mo + automations"
+        }
+      ]
+    },
+    {
+      "id": "substack",
+      "name": "Substack",
+      "badge": "SB",
+      "accent": "#ea580c",
+      "category": "Newsletter",
+      "txFeePct": 0.1,
+      "includesCourses": false,
+      "billingModel": "$0/mo Base + 10% Platform Fee on Paid Subscriptions",
+      "billingTrap": "10% uncapped cut of all paid newsletter revenue (+ Stripe fees)",
+      "pricingUrl": "https://substack.com/going-paid",
+      "perk": "$0 fixed software fee \u2022 Built-in discovery network (Notes)",
+      "bestFor": "Free-only writers starting from zero who want organic Substack Network discovery",
+      "pros": [
+        "$0/mo flat subscription cost regardless of free subscriber count",
+        "Substack Notes and Recommendations drive organic reader discovery"
+      ],
+      "cons": [
+        "10% platform fee on paid subscriptions costs $200/mo at $2k MRR and $1,000/mo at $10k MRR",
+        "No email automation sequences, tagging, sales funnels, or ad network"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "standard",
+          "name": "Standard (10% Fee)",
+          "maxSubs": 250000,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 0.0,
+          "priceAnnual": 0.0,
+          "note": "$0 base \u2022 10% paid-sub fee"
+        }
+      ]
     }
   ]
 }

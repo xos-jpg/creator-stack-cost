@@ -82,15 +82,185 @@
   const billingSelect = document.getElementById("billing-cycle");
   const billingButtons = document.querySelectorAll("[data-billing-val]");
   const resetBtn = document.getElementById("reset-calc");
+  const copyLinkBtn = document.getElementById("copy-calc-link");
 
   const subsVal = document.getElementById("subs-val");
   const salesVal = document.getElementById("sales-val");
   const coursesVal = document.getElementById("courses-val");
   const savingsEl = document.getElementById("savings-banner");
   const verdictEl = document.getElementById("verdict-cards");
+  const curveCard = document.getElementById("curve-card");
+  const curveLegend = document.getElementById("curve-legend");
+  const curveSvgWrap = document.getElementById("curve-svg-wrap");
   const tbody = document.getElementById("results-body");
 
   const featuredPresets = catalog.tiers.slice(0, 8);
+
+  function syncUrlState() {
+    if (!window.history || !window.history.replaceState) return;
+    const params = new URLSearchParams();
+    params.set("subs", subsInput.value);
+    params.set("sales", salesInput.value);
+    params.set("courses", coursesInput.value);
+    if (catSelect.value !== "All") params.set("cat", catSelect.value);
+    if (billingSelect.value !== "monthly") params.set("billing", billingSelect.value);
+    const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash || ""}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function applyUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.toString()) return false;
+    let applied = false;
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+    if (params.has("subs")) {
+      const n = Number(params.get("subs"));
+      if (!Number.isNaN(n)) {
+        subsInput.value = String(clamp(Math.round(n / 250) * 250, 250, 100000));
+        applied = true;
+      }
+    }
+    if (params.has("sales")) {
+      const n = Number(params.get("sales"));
+      if (!Number.isNaN(n)) {
+        salesInput.value = String(clamp(Math.round(n / 250) * 250, 0, 10000));
+        applied = true;
+      }
+    }
+    if (params.has("courses")) {
+      const n = Number(params.get("courses"));
+      if (!Number.isNaN(n)) {
+        coursesInput.value = String(clamp(Math.round(n), 0, 15));
+        applied = true;
+      }
+    }
+    if (params.has("cat")) {
+      const c = params.get("cat");
+      if ([...catSelect.options].some((o) => o.value === c)) {
+        catSelect.value = c;
+        applied = true;
+      }
+    }
+    if (params.has("billing")) {
+      const b = params.get("billing");
+      if (b === "monthly" || b === "annual") {
+        billingSelect.value = b;
+        billingButtons.forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-billing-val") === b));
+        applied = true;
+      }
+    }
+    if (applied) activeSlug = "";
+    return applied;
+  }
+
+  function renderCurveChart(matches, subs, sales, courses, billing) {
+    if (!curveCard || !curveSvgWrap || !curveLegend) return;
+    if (matches.length < 2) {
+      curveCard.hidden = true;
+      return;
+    }
+    curveCard.hidden = false;
+
+    const milestones = [1000, 5000, 10000, 25000, 50000];
+    const xLabels = ["1k", "5k", "10k", "25k", "50k"];
+
+    // Pick up to 5 diverse platforms from qualifying matches (cheapest + highest + key contrasts)
+    const selected = [];
+    const seen = new Set();
+    const pick = (m) => {
+      if (!m || seen.has(m.provider.id) || selected.length >= 5) return;
+      seen.add(m.provider.id);
+      selected.push(m.provider);
+    };
+    pick(matches[0]);
+    pick(matches.find((m) => m.provider.id === "beehiiv"));
+    pick(matches.find((m) => m.provider.id === "kit"));
+    pick(matches.find((m) => m.provider.id === "brevo"));
+    pick(matches.find((m) => m.provider.id === "substack"));
+    pick(matches[matches.length - 1]);
+    matches.forEach((m) => pick(m));
+
+    const series = selected.map((prov) => {
+      const pts = milestones.map((ms) => {
+        const qualifying = prov.plans
+          .filter((p) => p.maxSubs >= ms && p.maxCourses >= courses)
+          .map((p) => {
+            const base = billing === "annual" ? p.priceAnnual : p.priceMonthly;
+            const tx = sales * (Number(prov.txFeePct) || 0);
+            return base + tx;
+          })
+          .sort((a, b) => a - b);
+        return qualifying.length ? qualifying[0] : null;
+      });
+      return { prov, pts };
+    });
+
+    let maxVal = 100;
+    series.forEach((s) => s.pts.forEach((v) => { if (v !== null && v > maxVal) maxVal = v; }));
+    const yMax = Math.ceil(maxVal / 100) * 100;
+
+    const W = 640;
+    const H = 200;
+    const padL = 52;
+    const padR = 20;
+    const padT = 16;
+    const padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const xFor = (idx) => padL + (idx / (milestones.length - 1)) * plotW;
+    const yFor = (val) => padT + plotH - (val / yMax) * plotH;
+
+    let gridSvg = "";
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const val = Math.round((yMax / yTicks) * i);
+      const y = yFor(val);
+      gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e7e5e4" stroke-width="1" />`;
+      gridSvg += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#71717a" font-family="ui-monospace,monospace">$${val}</text>`;
+    }
+
+    let xAxisSvg = "";
+    milestones.forEach((ms, i) => {
+      const x = xFor(i);
+      xAxisSvg += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#52525b" font-family="ui-monospace,monospace">${xLabels[i]}</text>`;
+    });
+
+    // Current subscriber marker line
+    let markerSvg = "";
+    if (subs >= 1000 && subs <= 50000) {
+      let idxPos = 0;
+      for (let i = 0; i < milestones.length - 1; i++) {
+        if (subs >= milestones[i] && subs <= milestones[i + 1]) {
+          idxPos = i + (subs - milestones[i]) / (milestones[i + 1] - milestones[i]);
+          break;
+        }
+      }
+      const mx = padL + (idxPos / (milestones.length - 1)) * plotW;
+      markerSvg = `<line x1="${mx.toFixed(1)}" y1="${padT}" x2="${mx.toFixed(1)}" y2="${padT + plotH}" stroke="#c2410c" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.65" />`;
+    }
+
+    let linesSvg = "";
+    series.forEach(({ prov, pts }) => {
+      const coords = [];
+      pts.forEach((v, i) => {
+        if (v !== null) coords.push(`${xFor(i).toFixed(1)},${yFor(v).toFixed(1)}`);
+      });
+      if (coords.length >= 2) {
+        linesSvg += `<polyline fill="none" stroke="${prov.accent}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${coords.join(" ")}" />`;
+      }
+      pts.forEach((v, i) => {
+        if (v !== null) {
+          linesSvg += `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(v).toFixed(1)}" r="3.2" fill="${prov.accent}" stroke="#ffffff" stroke-width="1.2"><title>${prov.name} at ${xLabels[i]}: $${v.toFixed(0)}/mo</title></circle>`;
+        }
+      });
+    });
+
+    curveSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Monthly cost scaling from 1k to 50k subscribers">${gridSvg}${markerSvg}${linesSvg}${xAxisSvg}</svg>`;
+    curveLegend.innerHTML = series
+      .map(({ prov }) => `<span class="legend-item"><span class="legend-dot" style="background:${prov.accent}"></span>${prov.name}</span>`)
+      .join("");
+  }
 
   function applyTier(slug) {
     const t = catalog.tiers.find((x) => x.slug === slug);
@@ -114,6 +284,7 @@
         applyTier(t.slug);
         renderChips();
         renderResults();
+        syncUrlState();
       });
       chipContainer.appendChild(btn);
     });
@@ -229,6 +400,8 @@
       verdictEl.innerHTML = "";
     }
 
+    renderCurveChart(matches, subs, sales, courses, billing);
+
     if (matches.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">No single platform matches those filters. Try setting Courses to 0 or Category to All.</td></tr>`;
       return;
@@ -253,6 +426,7 @@
                 <div>
                   <strong>${m.provider.name}</strong>${badge}
                   <div class="prov-sub">${m.provider.perk}</div>
+                  ${m.provider.billingTrap ? `<div class="prov-trap">Note: ${m.provider.billingTrap}</div>` : ""}
                 </div>
               </div>
             </td>
@@ -274,8 +448,21 @@
       billingSelect.value = val;
       billingButtons.forEach((b) => b.classList.toggle("active", b === btn));
       renderResults();
+      syncUrlState();
     });
   });
+
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener("click", () => {
+      syncUrlState();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          copyLinkBtn.textContent = "Copied";
+          setTimeout(() => { copyLinkBtn.textContent = "Copy Link"; }, 1800);
+        }).catch(() => {});
+      }
+    });
+  }
 
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {
@@ -284,6 +471,7 @@
       applyTier("10000-subscribers");
       renderChips();
       renderResults();
+      syncUrlState();
     });
   }
 
@@ -292,13 +480,17 @@
       activeSlug = "";
       renderChips();
       renderResults();
+      syncUrlState();
     });
     el.addEventListener("change", () => {
       renderResults();
+      syncUrlState();
     });
   });
 
-  applyTier(activeSlug);
+  if (!applyUrlParams()) {
+    applyTier(activeSlug);
+  }
   renderChips();
   renderResults();
 })();
