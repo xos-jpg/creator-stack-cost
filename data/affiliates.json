@@ -1,0 +1,52 @@
+{
+  "_comment": "Replace url values with your approved affiliate tracking links (set isAffiliate: true). All outbound links automatically receive rel='nofollow sponsored noopener noreferrer'.",
+  "systeme-io": {
+    "url": "https://systeme.io/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Start Free on Systeme.io →",
+    "signupPortal": "https://systeme.io/affiliate-program",
+    "tier": "Tier A (60% LIFETIME recurring, instant approval, PayPal/Wise)"
+  },
+  "kit": {
+    "url": "https://kit.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Explore Kit Plans →",
+    "signupPortal": "https://kit.com/affiliate",
+    "tier": "Tier A (50% recurring for 12 mo, PartnerStack)"
+  },
+  "beehiiv": {
+    "url": "https://www.beehiiv.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "Try Beehiiv Free →",
+    "signupPortal": "https://www.beehiiv.com/partners",
+    "tier": "Tier A (50% recurring for 12 mo, PartnerStack)"
+  },
+  "mailerlite": {
+    "url": "https://www.mailerlite.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "View MailerLite →",
+    "signupPortal": "https://www.mailerlite.com/affiliate",
+    "tier": "Tier A (30% recurring, PayPal)"
+  },
+  "getresponse": {
+    "url": "https://www.getresponse.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "View GetResponse →",
+    "signupPortal": "https://www.getresponse.com/affiliate-programs",
+    "tier": "Tier A (33%-60% recurring, PayPal/Wire)"
+  },
+  "kajabi": {
+    "url": "https://kajabi.com/pricing",
+    "isAffiliate": false,
+    "ctaLabel": "View Kajabi Plans →",
+    "signupPortal": "https://kajabi.com/partner",
+    "tier": "Tier B (30% recurring)"
+  },
+  "mailchimp": {
+    "url": "https://mailchimp.com/pricing/marketing/",
+    "isAffiliate": false,
+    "ctaLabel": "Check Mailchimp →",
+    "signupPortal": "https://mailchimp.com/",
+    "tier": "Editorial Benchmark (Legacy tier-shock reference)"
+  }
+}

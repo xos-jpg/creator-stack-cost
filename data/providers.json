@@ -1,0 +1,579 @@
+{
+  "lastVerified": "2026-12-08",
+  "providers": [
+    {
+      "id": "systeme-io",
+      "name": "Systeme.io",
+      "badge": "SY",
+      "accent": "#10b981",
+      "category": "All-in-One",
+      "txFeePct": 0.0,
+      "includesCourses": true,
+      "billingModel": "Flat Contact Tiers • 0% Transaction Fee",
+      "pricingUrl": "https://systeme.io/pricing",
+      "perk": "$97/mo Unlimited contacts, funnels & courses • 0% sales fee",
+      "bestFor": "Eliminating subscriber tier-shock with flat unlimited pricing",
+      "pros": [
+        "Flat $97/mo Unlimited tier caps your bill forever—even at 100,000+ subscribers",
+        "0% platform transaction fees on digital products and courses",
+        "Replaces email, sales funnels, course hosting, and affiliate management in one tool"
+      ],
+      "cons": [
+        "Email template designer is more utilitarian than Kit or Beehiiv",
+        "No built-in newsletter ad network or cross-recommendation marketplace"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "maxSubs": 2000,
+          "maxCourses": 1,
+          "hasAutomations": true,
+          "priceMonthly": 0.0,
+          "priceAnnual": 0.0,
+          "note": "Up to 2k contacts • 3 funnels"
+        },
+        {
+          "id": "startup",
+          "name": "Startup",
+          "maxSubs": 5000,
+          "maxCourses": 5,
+          "hasAutomations": true,
+          "priceMonthly": 17.0,
+          "priceAnnual": 14.0,
+          "note": "5k contacts • 10 funnels"
+        },
+        {
+          "id": "webinar",
+          "name": "Webinar",
+          "maxSubs": 10000,
+          "maxCourses": 20,
+          "hasAutomations": true,
+          "priceMonthly": 47.0,
+          "priceAnnual": 39.0,
+          "note": "10k contacts • Evergreen webinars"
+        },
+        {
+          "id": "unlimited",
+          "name": "Unlimited",
+          "maxSubs": 250000,
+          "maxCourses": 100,
+          "hasAutomations": true,
+          "priceMonthly": 97.0,
+          "priceAnnual": 81.0,
+          "note": "Unlimited contacts & courses"
+        }
+      ]
+    },
+    {
+      "id": "kit",
+      "name": "Kit (ConvertKit)",
+      "badge": "KT",
+      "accent": "#fb7185",
+      "category": "Creator Email",
+      "txFeePct": 0.035,
+      "includesCourses": false,
+      "billingModel": "Active Subscriber Tiers + 3.5% Commerce Fee",
+      "pricingUrl": "https://kit.com/pricing",
+      "perk": "Creator Network growth • Visual automations • Strong deliverability",
+      "bestFor": "Professional creators who rely on visual email automations and tagging",
+      "pros": [
+        "Generous 10,000-subscriber free Newsletter plan (without automations)",
+        "Best-in-class visual sequence builder and subscriber tagging",
+        "Creator Network drives organic cross-newsletter referrals"
+      ],
+      "cons": [
+        "Paid tiers climb steeply ($139/mo at 10k, $199/mo at 25k, $379/mo at 50k)",
+        "3.5% + $0.30 transaction fee on built-in digital product sales"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "creator-1k",
+          "name": "Creator (1k)",
+          "maxSubs": 1000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 39.0,
+          "priceAnnual": 33.0,
+          "note": "Unlimited automations"
+        },
+        {
+          "id": "creator-5k",
+          "name": "Creator (5k)",
+          "maxSubs": 5000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 79.0,
+          "priceAnnual": 66.0,
+          "note": "5k active subs"
+        },
+        {
+          "id": "creator-10k",
+          "name": "Creator (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 139.0,
+          "priceAnnual": 116.0,
+          "note": "10k active subs"
+        },
+        {
+          "id": "creator-25k",
+          "name": "Creator (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 199.0,
+          "priceAnnual": 166.0,
+          "note": "25k active subs"
+        },
+        {
+          "id": "creator-50k",
+          "name": "Creator (50k)",
+          "maxSubs": 50000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 379.0,
+          "priceAnnual": 316.0,
+          "note": "50k active subs"
+        },
+        {
+          "id": "creator-100k",
+          "name": "Creator (100k)",
+          "maxSubs": 100000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 679.0,
+          "priceAnnual": 566.0,
+          "note": "100k active subs"
+        }
+      ]
+    },
+    {
+      "id": "beehiiv",
+      "name": "Beehiiv",
+      "badge": "BH",
+      "accent": "#f59e0b",
+      "category": "Newsletter",
+      "txFeePct": 0.0,
+      "includesCourses": false,
+      "billingModel": "Subscriber Tiers • 0% Paid Subscription Cut",
+      "pricingUrl": "https://www.beehiiv.com/pricing",
+      "perk": "Built-in Ad Network & Boosts • 0% take-rate on paid subs",
+      "bestFor": "Media newsletters monetizing via sponsorships, Boosts, and paid subscriptions",
+      "pros": [
+        "0% platform take-rate on paid newsletter subscriptions (unlike Substack's 10%)",
+        "Built-in Ad Network and Boosts marketplace can offset platform fees",
+        "Free plan covers up to 2,500 subscribers with unlimited sends"
+      ],
+      "cons": [
+        "No native video course hosting or multi-step sales funnel builder",
+        "Ad Network and branding removal require Pro ($109–$299+/mo)"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "free",
+          "name": "Free (2.5k)",
+          "maxSubs": 2500,
+          "maxCourses": 0,
+          "hasAutomations": false,
+          "priceMonthly": 0.0,
+          "priceAnnual": 0.0,
+          "note": "Up to 2.5k subs"
+        },
+        {
+          "id": "lite-2.5k",
+          "name": "Lite (2.5k)",
+          "maxSubs": 2500,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 59.0,
+          "priceAnnual": 49.0,
+          "note": "Custom domain + 10 automations"
+        },
+        {
+          "id": "lite-10k",
+          "name": "Lite (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 109.0,
+          "priceAnnual": 92.0,
+          "note": "10k subs"
+        },
+        {
+          "id": "lite-25k",
+          "name": "Lite (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 199.0,
+          "priceAnnual": 169.0,
+          "note": "25k subs"
+        },
+        {
+          "id": "lite-50k",
+          "name": "Lite (50k)",
+          "maxSubs": 50000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 349.0,
+          "priceAnnual": 299.0,
+          "note": "50k subs"
+        },
+        {
+          "id": "lite-100k",
+          "name": "Lite (100k)",
+          "maxSubs": 100000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 579.0,
+          "priceAnnual": 499.0,
+          "note": "100k subs"
+        }
+      ]
+    },
+    {
+      "id": "mailerlite",
+      "name": "MailerLite",
+      "badge": "ML",
+      "accent": "#22c55e",
+      "category": "Creator Email",
+      "txFeePct": 0.0,
+      "includesCourses": false,
+      "billingModel": "Active Subscriber Tiers (Comfort / Power)",
+      "pricingUrl": "https://www.mailerlite.com/pricing",
+      "perk": "Clean drag-and-drop editor • 0% digital product fee • Affordable 1k–10k",
+      "bestFor": "Budget-conscious solo creators focused on clean newsletters & automations",
+      "pros": [
+        "Significantly cheaper than Kit and Mailchimp between 1,000 and 10,000 subs",
+        "0% platform fee on digital products via Stripe integration",
+        "Intuitive drag-and-drop email builder with high deliverability"
+      ],
+      "cons": [
+        "Free plan tightened to 250 subscribers and 2,500 monthly emails",
+        "No built-in video course LMS or full webinar funnel suite"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "comfort-1k",
+          "name": "Comfort (1k)",
+          "maxSubs": 1000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 19.0,
+          "priceAnnual": 17.0,
+          "note": "Unlimited emails"
+        },
+        {
+          "id": "comfort-5k",
+          "name": "Comfort (5k)",
+          "maxSubs": 5000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 49.0,
+          "priceAnnual": 44.0,
+          "note": "5k active subs"
+        },
+        {
+          "id": "comfort-10k",
+          "name": "Comfort (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 89.0,
+          "priceAnnual": 80.0,
+          "note": "10k active subs"
+        },
+        {
+          "id": "comfort-25k",
+          "name": "Comfort (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 179.0,
+          "priceAnnual": 161.0,
+          "note": "25k active subs"
+        },
+        {
+          "id": "comfort-50k",
+          "name": "Comfort (50k)",
+          "maxSubs": 50000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 319.0,
+          "priceAnnual": 287.0,
+          "note": "50k active subs"
+        },
+        {
+          "id": "comfort-100k",
+          "name": "Comfort (100k)",
+          "maxSubs": 100000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 569.0,
+          "priceAnnual": 512.0,
+          "note": "100k active subs"
+        }
+      ]
+    },
+    {
+      "id": "getresponse",
+      "name": "GetResponse",
+      "badge": "GR",
+      "accent": "#0ea5e9",
+      "category": "All-in-One",
+      "txFeePct": 0.0,
+      "includesCourses": true,
+      "billingModel": "List-Size Tiers (Starter / Creator) • 0% Course Fee",
+      "pricingUrl": "https://www.getresponse.com/pricing",
+      "perk": "Email + AI Course Builder + Webinars • Unlimited sends",
+      "bestFor": "Creators wanting strong email automation plus native courses and webinars",
+      "pros": [
+        "Unlimited monthly email sends on all paid plans with 18% annual discount",
+        "Creator tier bundles native course hosting, webinars, and newsletters with 0% fee",
+        "Cheaper than Kit and Mailchimp at 10,000 subscribers ($79/mo Starter)"
+      ],
+      "cons": [
+        "Course hosting requires stepping up from Starter to Creator tier",
+        "Pricing scales steeply past 25,000 subscribers compared to Systeme.io Unlimited"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "starter-1k",
+          "name": "Starter (1k)",
+          "maxSubs": 1000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 19.0,
+          "priceAnnual": 15.58,
+          "note": "Email + autoresponders"
+        },
+        {
+          "id": "creator-1k",
+          "name": "Creator (1k)",
+          "maxSubs": 1000,
+          "maxCourses": 50,
+          "hasAutomations": true,
+          "priceMonthly": 69.0,
+          "priceAnnual": 56.58,
+          "note": "Courses + webinars"
+        },
+        {
+          "id": "starter-5k",
+          "name": "Starter (5k)",
+          "maxSubs": 5000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 54.0,
+          "priceAnnual": 44.28,
+          "note": "5k subs"
+        },
+        {
+          "id": "starter-10k",
+          "name": "Starter (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 79.0,
+          "priceAnnual": 64.78,
+          "note": "10k subs"
+        },
+        {
+          "id": "creator-10k",
+          "name": "Creator (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 50,
+          "hasAutomations": true,
+          "priceMonthly": 134.0,
+          "priceAnnual": 109.88,
+          "note": "10k subs + courses"
+        },
+        {
+          "id": "starter-25k",
+          "name": "Starter (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 174.0,
+          "priceAnnual": 142.68,
+          "note": "25k subs"
+        },
+        {
+          "id": "creator-25k",
+          "name": "Creator (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 50,
+          "hasAutomations": true,
+          "priceMonthly": 249.0,
+          "priceAnnual": 204.18,
+          "note": "25k subs + courses"
+        },
+        {
+          "id": "starter-50k",
+          "name": "Starter (50k)",
+          "maxSubs": 50000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 299.0,
+          "priceAnnual": 245.18,
+          "note": "50k subs"
+        },
+        {
+          "id": "starter-100k",
+          "name": "Starter (100k)",
+          "maxSubs": 100000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 539.0,
+          "priceAnnual": 441.98,
+          "note": "100k subs"
+        }
+      ]
+    },
+    {
+      "id": "mailchimp",
+      "name": "Mailchimp",
+      "badge": "MC",
+      "accent": "#eab308",
+      "category": "Creator Email",
+      "txFeePct": 0.0,
+      "includesCourses": false,
+      "billingModel": "Total Stored Contacts (Includes Unsubscribed) + Send Caps",
+      "pricingUrl": "https://mailchimp.com/pricing/marketing/",
+      "perk": "Legacy benchmark • Huge integration ecosystem • Counts unsubscribed contacts",
+      "bestFor": "Traditional SMBs needing legacy e-commerce integrations (expensive for solo creators)",
+      "pros": [
+        "Connects natively to nearly every legacy e-commerce and CRM tool",
+        "Mature reporting and A/B testing suite on Standard+"
+      ],
+      "cons": [
+        "Bills for unsubscribed and archived contacts unless manually cleaned",
+        "Monthly email send caps (10x–12x contact limit) + steep overage fees"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "std-1k",
+          "name": "Standard (1.5k)",
+          "maxSubs": 1500,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 30.0,
+          "priceAnnual": 30.0,
+          "note": "12x send cap"
+        },
+        {
+          "id": "std-5k",
+          "name": "Standard (5k)",
+          "maxSubs": 5000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 100.0,
+          "priceAnnual": 100.0,
+          "note": "5k stored contacts"
+        },
+        {
+          "id": "std-10k",
+          "name": "Standard (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 135.0,
+          "priceAnnual": 135.0,
+          "note": "10k stored contacts"
+        },
+        {
+          "id": "std-25k",
+          "name": "Standard (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 250.0,
+          "priceAnnual": 250.0,
+          "note": "25k stored contacts"
+        },
+        {
+          "id": "std-50k",
+          "name": "Standard (50k)",
+          "maxSubs": 50000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 450.0,
+          "priceAnnual": 450.0,
+          "note": "50k stored contacts"
+        },
+        {
+          "id": "std-100k",
+          "name": "Standard (100k)",
+          "maxSubs": 100000,
+          "maxCourses": 0,
+          "hasAutomations": true,
+          "priceMonthly": 900.0,
+          "priceAnnual": 900.0,
+          "note": "100k stored contacts"
+        }
+      ]
+    },
+    {
+      "id": "kajabi",
+      "name": "Kajabi",
+      "badge": "KJ",
+      "accent": "#8b5cf6",
+      "category": "All-in-One",
+      "txFeePct": 0.0,
+      "includesCourses": true,
+      "billingModel": "Premium All-in-One Tiers (Product & Contact Caps)",
+      "pricingUrl": "https://kajabi.com/pricing",
+      "perk": "Polished courses, coaching, communities & mobile app • 0% fee",
+      "bestFor": "High-ticket coaches and course businesses with $10k+/mo revenue",
+      "pros": [
+        "Polished student portal, branded mobile app, and built-in community",
+        "0% platform transaction fees on high-ticket coaching and courses",
+        "Bundles website, email, funnels, and podcasts cleanly"
+      ],
+      "cons": [
+        "Steep $179/mo entry floor ($143/mo annual) with a 3-product cap on Basic",
+        "Extra 25k contact blocks cost $125/mo on top of base plans"
+      ],
+      "pricingSource": "curated_verified_2026",
+      "plans": [
+        {
+          "id": "basic",
+          "name": "Basic (10k)",
+          "maxSubs": 10000,
+          "maxCourses": 3,
+          "hasAutomations": true,
+          "priceMonthly": 179.0,
+          "priceAnnual": 143.0,
+          "note": "3 products • 10k contacts"
+        },
+        {
+          "id": "growth",
+          "name": "Growth (25k)",
+          "maxSubs": 25000,
+          "maxCourses": 15,
+          "hasAutomations": true,
+          "priceMonthly": 249.0,
+          "priceAnnual": 199.0,
+          "note": "15 products • 25k contacts"
+        },
+        {
+          "id": "pro",
+          "name": "Pro (100k)",
+          "maxSubs": 100000,
+          "maxCourses": 100,
+          "hasAutomations": true,
+          "priceMonthly": 499.0,
+          "priceAnnual": 399.0,
+          "note": "100 products • 100k contacts"
+        }
+      ]
+    }
+  ]
+}
