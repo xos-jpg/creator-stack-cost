@@ -15,8 +15,8 @@
     "tier": "Tier A (50% recurring for 12 mo, PartnerStack)"
   },
   "beehiiv": {
-    "url": "https://www.beehiiv.com/pricing",
-    "isAffiliate": false,
+    "url": "https://www.beehiiv.com/?via=vincent-tan",
+    "isAffiliate": true,
     "ctaLabel": "Try Beehiiv Free →",
     "signupPortal": "https://www.beehiiv.com/partners",
     "tier": "Tier A (50% recurring for 12 mo, PartnerStack)"
