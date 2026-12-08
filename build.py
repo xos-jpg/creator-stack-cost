@@ -30,6 +30,20 @@ GOOGLE_SITE_VERIFICATION = os.environ.get(
     "GOOGLE_SITE_VERIFICATION", "aP_2zYNYJBff1dwqJyeQqQfZZq56hZFyhSS7xeX3CPY"
 ).strip()
 
+BRAND_SVG = (
+    '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
+    '<path d="M2.5 4.5L8 2l5.5 2.5L8 7 2.5 4.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+    '<path d="M2.5 8L8 10.5 13.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    '<path d="M2.5 11.5L8 14l5.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    "</svg>"
+)
+
+MENU_SVG = (
+    '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+    '<path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+    "</svg>"
+)
+
 
 def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
@@ -57,6 +71,14 @@ def render_layout(
         if GOOGLE_SITE_VERIFICATION
         else ""
     )
+
+    def nav_attr(href: str) -> str:
+        if href == "/#calculator" and canonical_path == "/":
+            return ' aria-current="page"'
+        if href == canonical_path:
+            return ' aria-current="page"'
+        return ""
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,20 +96,21 @@ def render_layout(
   {extra_head}
 </head>
 <body>
-  <div class="disclosure-bar">
-    <div class="container">
-      <strong>Affiliate Disclosure:</strong> Some outbound links on {SITE_NAME} are affiliate links—if you sign up, we may earn a commission at zero extra cost to you. Rankings are sorted strictly by total all-in monthly cost. <a href="/disclosure/">Read full disclosure</a>.
-    </div>
-  </div>
   <header class="site-header">
     <div class="container nav-row">
-      <a class="brand" href="/"><span class="brand-dot"></span>{SITE_NAME}</a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="/#calculator">Calculator</a>
+      <a class="brand" href="/">
+        <span class="brand-mark">{BRAND_SVG}</span>
+        <span>{SITE_NAME}</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        {MENU_SVG}
+      </button>
+      <nav class="nav-links" id="primary-nav" aria-label="Primary">
+        <a href="/#calculator"{nav_attr('/#calculator')}>Calculator</a>
         <a href="/#tiers">Subscriber Tiers</a>
         <a href="/#comparisons">Comparisons</a>
-        <a href="/updates/">Live Updates</a>
-        <a href="/disclosure/">Disclosure</a>
+        <a href="/updates/"{nav_attr('/updates/')}>Updates</a>
+        <a href="/disclosure/"{nav_attr('/disclosure/')}>Disclosure</a>
       </nav>
     </div>
   </header>
@@ -97,7 +120,7 @@ def render_layout(
   <footer class="site-footer">
     <div class="container footer-row">
       <div>
-        <strong>{SITE_NAME}</strong> &middot; Independent Creator Email, Newsletter &amp; Course Cost Index &middot; Last verified: <span class="mono">{esc(last_verified)}</span><br />
+        <strong>{SITE_NAME}</strong> &middot; Independent Creator Email, Newsletter &amp; Course Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
         Prices and transaction fees are informational; always verify final billing terms on the provider's official checkout page.
       </div>
       <div class="footer-links">
@@ -149,32 +172,35 @@ def build_index(
         separators=(",", ":"),
     )
 
-    tier_cards = "\n".join(
-        f"""<a class="link-card" href="/cost/{esc(t['slug'])}/">
+    tier_items = "\n".join(
+        f"""<a class="dir-item" href="/cost/{esc(t['slug'])}/" data-search="{esc((t['name'] + ' ' + t['summary'] + ' ' + t['category']).lower())}">
           <div>
-            <h3>{esc(t['name'])}</h3>
-            <p>{esc(t['summary'])}</p>
+            <div class="dir-item-title">{esc(t['name'])}</div>
+            <div class="dir-item-desc">{esc(t['summary'])}</div>
           </div>
-          <div class="link-meta">{t['subscribers']:,} subs &middot; {esc(t['category'])}</div>
+          <div class="dir-item-meta">{t['subscribers']:,} subs &middot; {esc(t['category'])}</div>
         </a>"""
         for t in tiers
     )
 
     pairs = list(itertools.combinations(providers, 2))
-    compare_cards = "\n".join(
-        f"""<a class="link-card" href="/compare/{esc(a['id'])}-vs-{esc(b['id'])}/">
+    compare_items = "\n".join(
+        f"""<a class="dir-item" href="/compare/{esc(a['id'])}-vs-{esc(b['id'])}/" data-search="{esc((a['name'] + ' vs ' + b['name'] + ' ' + a['bestFor'] + ' ' + b['bestFor']).lower())}">
           <div>
-            <h3>{esc(a['name'])} vs {esc(b['name'])}</h3>
-            <p>{esc(a['bestFor'])} vs {esc(b['bestFor'])}.</p>
+            <div class="dir-item-title">{esc(a['name'])} vs {esc(b['name'])}</div>
+            <div class="dir-item-desc">{esc(a['bestFor'])} vs {esc(b['bestFor'])}</div>
           </div>
-          <div class="link-meta">From ${min(p['priceMonthly'] for p in a['plans']):.0f}/mo vs ${min(p['priceMonthly'] for p in b['plans']):.0f}/mo</div>
+          <div class="dir-item-meta">${min(p['priceMonthly'] for p in a['plans']):.0f} vs ${min(p['priceMonthly'] for p in b['plans']):.0f}/mo</div>
         </a>"""
         for a, b in pairs[:12]
     )
 
     recent_updates = "\n".join(
-        f"<li><span class='mono'>{esc(e['date'])}</span> &mdash; <strong>{esc(e['title'])}</strong>: {esc(e['details'])}</li>"
-        for e in changelog.get("entries", [])[:5]
+        f"""<li>
+          <span class="updates-date">{esc(e['date'])}</span>
+          <span><strong>{esc(e['title'])}</strong> &mdash; {esc(e['details'])}</span>
+        </li>"""
+        for e in changelog.get("entries", [])[:3]
     )
 
     schema = json.dumps(
@@ -190,104 +216,115 @@ def build_index(
     )
 
     body = f"""
-    <section class="hero">
-      <div class="eyebrow">&#9679; Verified 2026 Subscriber Curves &middot; {esc(last_verified)}</div>
-      <h1>Stop Overpaying for Email Subscribers &amp; Hidden Creator Fees</h1>
-      <p>Slide your subscriber count, digital product sales, and courses to compare true all-in monthly costs across <strong>Systeme.io, Kit (ConvertKit), Beehiiv, MailerLite, GetResponse, Mailchimp, and Kajabi</strong>.</p>
-      <div class="meta-pills">
-        <span class="pill">Platforms: <strong>{len(providers)}</strong></span>
-        <span class="pill">Tier Guides: <strong>{len(tiers)}</strong></span>
-        <span class="pill">Comparisons: <strong>{len(pairs)}</strong></span>
-        <span class="pill">Zero Cookies</span>
-      </div>
+    <section class="hero hero-compact">
+      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {len(providers)} Platforms &middot; {len(tiers)} Tier Guides &middot; Zero Cookies</div>
+      <h1>Creator Email, Newsletter &amp; Course Cost Calculator</h1>
+      <p>Slide your subscriber count, digital product sales, and courses to compare all-in monthly costs across <strong>Systeme.io, Kit, Beehiiv, MailerLite, GetResponse, Mailchimp, and Kajabi</strong>.</p>
     </section>
 
     <section class="section" id="calculator">
-      <div class="card calc-grid">
-        <div>
-          <h2 class="section-title" style="margin-bottom:4px;">1. Pick a Subscriber Milestone or Dial In Your Stack</h2>
-          <div class="section-sub">Click a preset to see instant annual migration savings—including hidden digital-product transaction fees.</div>
+      <div class="calc-layout">
+        <aside class="calc-panel" aria-label="Creator stack configuration">
+          <div class="panel-head">
+            <h2 class="panel-title">1. Your Creator Stack</h2>
+            <button type="button" class="reset-btn" id="reset-calc">Reset</button>
+          </div>
+          <p class="panel-sub">Pick a subscriber milestone or adjust sliders below.</p>
           <div class="chip-grid" id="tier-chips"></div>
+
+          <div class="controls-stack">
+            <div class="control">
+              <label for="min-subs">Active Subscribers <span id="subs-val">10,000 subs</span></label>
+              <input id="min-subs" type="range" min="1000" max="100000" step="1000" value="10000" />
+            </div>
+            <div class="control">
+              <label for="monthly-sales">Digital Product Sales <span id="sales-val">$1,500/mo</span></label>
+              <input id="monthly-sales" type="range" min="0" max="10000" step="250" value="1500" />
+            </div>
+            <div class="control">
+              <label for="min-courses">Courses Hosted <span id="courses-val">1 course</span></label>
+              <input id="min-courses" type="range" min="0" max="15" step="1" value="1" />
+            </div>
+            <div class="control">
+              <label for="provider-category">Platform Type</label>
+              <select id="provider-category">
+                <option value="All">All Platforms</option>
+                <option value="All-in-One">All-in-One (Email + Funnels + Courses)</option>
+                <option value="Creator Email">Creator Email Only</option>
+                <option value="Newsletter">Newsletter-First</option>
+              </select>
+            </div>
+            <div class="control">
+              <label for="billing-cycle">Billing Cycle</label>
+              <div class="segmented" role="group" aria-label="Billing Cycle">
+                <button type="button" class="seg-btn active" data-billing-val="monthly">Monthly</button>
+                <button type="button" class="seg-btn" data-billing-val="annual">Annual (Discounted)</button>
+              </div>
+              <select id="billing-cycle" hidden>
+                <option value="monthly">Monthly Billing</option>
+                <option value="annual">Annual Billing (Discounted)</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <div class="results-panel">
+          <div class="summary-strip" id="savings-banner">Calculating migration savings...</div>
+          <div class="verdict-grid" id="verdict-cards"></div>
+
+          <div class="section-header">
+            <h2 class="section-title">All-In Monthly Cost Matrix</h2>
+            <span class="section-sub">Sorted strictly by Base Plan + Commerce Fees</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Plan</th>
+                  <th class="num">Sub Cap</th>
+                  <th class="num">Base Plan</th>
+                  <th class="num">Sales Fee</th>
+                  <th class="price">All-In Cost</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="results-body"></tbody>
+            </table>
+          </div>
+          <p class="disclosure-note">
+            <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. Rankings are sorted strictly by total all-in monthly cost. <a href="/disclosure/">Read full disclosure</a>.
+          </p>
         </div>
-        <div class="controls-row">
-          <div class="control">
-            <label for="min-subs">Active Subscribers <span id="subs-val">10,000 subs</span></label>
-            <input id="min-subs" type="range" min="1000" max="100000" step="1000" value="10000" />
-          </div>
-          <div class="control">
-            <label for="monthly-sales">Digital Product Sales <span id="sales-val">$1,500/mo</span></label>
-            <input id="monthly-sales" type="range" min="0" max="10000" step="250" value="1500" />
-          </div>
-          <div class="control">
-            <label for="min-courses">Courses Hosted <span id="courses-val">1 course</span></label>
-            <input id="min-courses" type="range" min="0" max="15" step="1" value="1" />
-          </div>
-          <div class="control">
-            <label for="provider-category">Platform Type</label>
-            <select id="provider-category">
-              <option value="All">All Platforms</option>
-              <option value="All-in-One">All-in-One (Email + Funnels + Courses)</option>
-              <option value="Creator Email">Creator Email Only</option>
-              <option value="Newsletter">Newsletter-First</option>
-            </select>
-          </div>
-          <div class="control">
-            <label for="billing-cycle">Billing Cycle</label>
-            <select id="billing-cycle">
-              <option value="monthly">Monthly Billing</option>
-              <option value="annual">Annual Billing (Discounted)</option>
-            </select>
-          </div>
+      </div>
+    </section>
+
+    <section class="dir-section" id="directory">
+      <span id="tiers"></span>
+      <span id="comparisons"></span>
+      <div class="dir-toolbar">
+        <div class="dir-tabs" role="tablist" aria-label="Browse tier guides and comparisons">
+          <button type="button" class="dir-tab active" role="tab" aria-selected="true" data-dir-tab="tiers">Subscriber Tier Guides ({len(tiers)})</button>
+          <button type="button" class="dir-tab" role="tab" aria-selected="false" data-dir-tab="comparisons">Platform Comparisons ({min(12, len(pairs))})</button>
         </div>
+        <input type="search" class="dir-search" id="directory-filter" placeholder="Filter tiers or platforms..." aria-label="Filter guides and comparisons" />
       </div>
 
-      <div class="savings-banner" id="savings-banner">Calculating migration savings...</div>
-      <div class="verdict-grid" id="verdict-cards"></div>
-
-      <div class="section-header" style="margin-top:8px;">
-        <h2 class="section-title">Full All-In Cost Matrix</h2>
-        <span class="section-sub">Sorted strictly by lowest total monthly cost (Base Plan + Commerce Fees)</span>
+      <div id="dir-panel-tiers" role="tabpanel">
+        <div class="dir-grid">{tier_items}</div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Platform</th>
-              <th>Plan</th>
-              <th>Sub Cap</th>
-              <th>Base Plan</th>
-              <th>Sales Fee</th>
-              <th>All-In Cost</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="results-body"></tbody>
-        </table>
+      <div id="dir-panel-comparisons" role="tabpanel" hidden>
+        <div class="dir-grid">{compare_items}</div>
       </div>
+      <div class="dir-empty" id="dir-empty" hidden>No matching guides or comparisons found.</div>
     </section>
 
-    <section class="section" id="tiers">
+    <section class="updates-strip">
       <div class="section-header">
-        <h2 class="section-title">Subscriber Tier &amp; Migration Cost Guides</h2>
-        <span class="section-sub">Pre-calculated pricing from 1,000 to 100,000 subscribers</span>
-      </div>
-      <div class="grid-cards">{tier_cards}</div>
-    </section>
-
-    <section class="section" id="comparisons">
-      <div class="section-header">
-        <h2 class="section-title">Head-to-Head Platform Comparisons</h2>
-        <span class="section-sub">Transparent subscriber curves, 0%-fee commerce &amp; course limits</span>
-      </div>
-      <div class="grid-cards">{compare_cards}</div>
-    </section>
-
-    <section class="section">
-      <div class="card">
         <h2 class="section-title">Latest Automated Pricing Checks</h2>
-        <ul style="margin:0;padding-left:18px;color:var(--muted);">{recent_updates}</ul>
-        <p style="margin:12px 0 0;"><a href="/updates/">View full changelog &rarr;</a></p>
+        <a href="/updates/" style="font-size:0.84rem;">View full changelog &rarr;</a>
       </div>
+      <ul class="updates-list">{recent_updates}</ul>
     </section>
 
     <script id="catalog-data" type="application/json">{catalog_json}</script>
@@ -322,12 +359,12 @@ def build_tier_page(
     if len(rows) >= 2 and rows[-1][0] > rows[0][0]:
         annual_save = round((rows[-1][0] - rows[0][0]) * 12)
         savings_html = f"""
-        <div class="savings-banner">
+        <div class="summary-strip">
           <div>
-            <strong>Annual Migration Savings at {t['subscribers']:,} Subscribers</strong><br />
-            <span style="font-size:0.86rem;color:var(--muted);">{esc(rows[-1][3]['name'])} (${rows[-1][0]:.0f}/mo) vs {esc(rows[0][3]['name'])} (${rows[0][0]:.0f}/mo).</span>
+            <div class="summary-main"><strong>Annual Migration Savings at {t['subscribers']:,} Subscribers</strong></div>
+            <div class="summary-sub">{esc(rows[-1][3]['name'])} (${rows[-1][0]:.0f}/mo) vs {esc(rows[0][3]['name'])} (${rows[0][0]:.0f}/mo).</div>
           </div>
-          <div class="savings-amount">Save ~${annual_save:,}/year</div>
+          <div class="savings-pill">Save ~${annual_save:,}/yr</div>
         </div>
         """
 
@@ -336,57 +373,73 @@ def build_tier_page(
           <td>
             <div class="prov-cell">
               <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
-              <div><strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-easy">0% Fee</span>' if prov.get('txFeePct', 0) == 0 else '')}<div style="font-size:0.78rem;color:var(--muted)">{esc(prov['perk'])}</div></div>
+              <div>
+                <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest Cost</span>' if i == 0 else ('<span class="tag tag-accent">0% Fee</span>' if prov.get('txFeePct', 0) == 0 else '')}
+                <div class="prov-sub">{esc(prov['perk'])}</div>
+              </div>
             </div>
           </td>
           <td class="mono">{esc(plan['name'])}</td>
-          <td class="mono">{'Unlimited' if plan['maxSubs'] >= 200000 else f"{plan['maxSubs']:,}"}</td>
-          <td class="mono">${base:.0f}/mo</td>
-          <td class="mono">{f"+${tx:.0f}" if tx > 0 else "0%"}</td>
-          <td class="price">${total:.0f}/mo</td>
-          <td><a class="cta-btn" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+          <td class="num mono">{'Unlimited' if plan['maxSubs'] >= 200000 else f"{plan['maxSubs']:,}"}</td>
+          <td class="num mono">${base:.0f}/mo</td>
+          <td class="num mono">{f"+${tx:.0f}" if tx > 0 else "0%"}</td>
+          <td class="price">${total:.0f}<span class="price-unit">/mo</span></td>
+          <td><a class="btn-row" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
         for i, (total, base, tx, prov, plan, aff) in enumerate(rows)
     )
 
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 10px;"><a href="/">&larr; Back to CreatorStackCost Calculator</a></p>
-      <div class="eyebrow">Verified {esc(last_verified)} &middot; {esc(t['category'])}</div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <a href="/#tiers">Subscriber Tiers</a>
+        <span>/</span>
+        <span>{esc(t['name'])}</span>
+      </nav>
+      <div class="kicker"><span class="kicker-dot"></span>Verified {esc(last_verified)} &middot; {esc(t['category'])}</div>
       <h1>{esc(t['name'])} (2026)</h1>
       <p>{esc(t['summary'])}</p>
-      <div class="meta-pills">
-        <span class="pill">Subscribers: <strong>{t['subscribers']:,}</strong></span>
-        <span class="pill">Monthly Sales: <strong>${t['monthlySales']:,}</strong></span>
-        <span class="pill">Courses: <strong>{esc(t['courses'])}</strong></span>
+      <div class="stat-strip">
+        <div class="stat-cell"><span class="stat-label">Subscribers</span><span class="stat-val">{t['subscribers']:,}</span></div>
+        <div class="stat-cell"><span class="stat-label">Monthly Sales</span><span class="stat-val">${t['monthlySales']:,}</span></div>
+        <div class="stat-cell"><span class="stat-label">Courses</span><span class="stat-val">{esc(t['courses'])}</span></div>
+        <div class="stat-cell"><span class="stat-label">Category</span><span class="stat-val">{esc(t['category'])}</span></div>
       </div>
     </section>
 
     <section class="section">
       {savings_html}
-      <div class="card" style="margin-bottom:22px;">
-        <h2 class="section-title" style="margin-bottom:8px;">Pricing Curve Notes &amp; Migration Tip</h2>
-        <p style="margin:0 0 10px;color:var(--muted);">{esc(t['sizingNotes'])}</p>
-        <p style="margin:0;color:#6ee7b7;font-size:0.9rem;"><strong>Migration Tip:</strong> {esc(t['migrationTip'])}</p>
+      <div class="card" style="margin-bottom:20px;">
+        <h2 class="section-title" style="margin-bottom:6px;">Pricing Curve Notes &amp; Migration Tip</h2>
+        <p style="margin:0 0 8px;color:var(--ink-secondary);font-size:0.9rem;">{esc(t['sizingNotes'])}</p>
+        <p style="margin:0;color:var(--positive);font-size:0.88rem;"><strong>Migration Tip:</strong> {esc(t['migrationTip'])}</p>
       </div>
 
-      <h2 class="section-title">Best Qualifying Platforms</h2>
+      <div class="section-header">
+        <h2 class="section-title">Best Qualifying Platforms</h2>
+        <span class="section-sub">Sorted by all-in monthly cost</span>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Platform</th>
               <th>Plan</th>
-              <th>Sub Cap</th>
-              <th>Base Plan</th>
-              <th>Sales Fee</th>
-              <th>All-In Cost</th>
+              <th class="num">Sub Cap</th>
+              <th class="num">Base Plan</th>
+              <th class="num">Sales Fee</th>
+              <th class="price">All-In Cost</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>{tr_html}</tbody>
         </table>
       </div>
+      <p class="disclosure-note">
+        <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
+      </p>
     </section>
     """
     return render_layout(
@@ -418,20 +471,26 @@ def build_compare_page(
         for p in prov["plans"]:
             cap_str = "Unlimited" if p["maxSubs"] >= 200000 else f"{p['maxSubs']:,}"
             rows_out.append(
-                f"<tr><td class='mono'>{esc(p['name'])}</td><td class='mono'>{cap_str}</td><td class='mono'>{esc(p.get('note', ''))}</td><td class='price'>${p['priceMonthly']:.0f}</td><td class='mono'>${p['priceAnnual']:.0f}</td></tr>"
+                f"<tr><td class='mono'>{esc(p['name'])}</td><td class='num mono'>{cap_str}</td><td class='mono'>{esc(p.get('note', ''))}</td><td class='price'>${p['priceMonthly']:.0f}</td><td class='num mono'>${p['priceAnnual']:.0f}</td></tr>"
             )
         return "\n".join(rows_out)
 
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 10px;"><a href="/">&larr; Back to CreatorStackCost Calculator</a></p>
-      <div class="eyebrow">Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <a href="/#comparisons">Comparisons</a>
+        <span>/</span>
+        <span>{esc(a['name'])} vs {esc(b['name'])}</span>
+      </nav>
+      <div class="kicker"><span class="kicker-dot"></span>Head-to-Head Comparison &middot; Verified {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
       <p>Side-by-side comparison of subscriber tiers, transaction fees, and course hosting. At 10,000 subscribers, <strong>{esc(cheaper_10k)}</strong> delivers the lower base monthly price.</p>
     </section>
 
     <section class="section">
-      <div class="table-wrap" style="margin-bottom:22px;">
+      <div class="table-wrap" style="margin-bottom:20px;">
         <table>
           <thead>
             <tr>
@@ -445,11 +504,11 @@ def build_compare_page(
             <tr><td><strong>Best For</strong></td><td>{esc(a['bestFor'])}</td><td>{esc(b['bestFor'])}</td></tr>
             <tr><td><strong>Digital Product Fee</strong></td><td class="mono">{(a.get('txFeePct', 0) * 100):.1f}%</td><td class="mono">{(b.get('txFeePct', 0) * 100):.1f}%</td></tr>
             <tr><td><strong>Native Courses</strong></td><td>{'Yes' if a.get('includesCourses') else 'No'}</td><td>{'Yes' if b.get('includesCourses') else 'No'}</td></tr>
-            <tr><td><strong>10,000 Subscribers</strong></td><td class="price">${cost_a10:.0f}/mo</td><td class="price">${cost_b10:.0f}/mo</td></tr>
+            <tr><td><strong>10,000 Subscribers</strong></td><td class="mono"><strong>${cost_a10:.0f}/mo</strong></td><td class="mono"><strong>${cost_b10:.0f}/mo</strong></td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
-              <td><a class="cta-btn" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
-              <td><a class="cta-btn" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
             </tr>
           </tbody>
         </table>
@@ -457,32 +516,35 @@ def build_compare_page(
 
       <div class="two-col">
         <div class="card">
-          <h2 class="section-title">{esc(a['name'])} Tiers</h2>
+          <h2 class="section-title" style="margin-bottom:12px;">{esc(a['name'])} Tiers</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Plan</th><th>Max Subs</th><th>Note</th><th>Monthly</th><th>Annual</th></tr></thead>
+              <thead><tr><th>Plan</th><th class="num">Max Subs</th><th>Note</th><th class="price">Monthly</th><th class="num">Annual</th></tr></thead>
               <tbody>{plan_rows(a)}</tbody>
             </table>
           </div>
-          <h3 style="margin:16px 0 6px;font-size:0.95rem;">Strengths</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in a['pros'])}</ul>
-          <h3 style="margin:12px 0 6px;font-size:0.95rem;">Tradeoffs</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in a['cons'])}</ul>
+          <h3 style="margin:16px 0 6px;font-size:0.9rem;">Strengths</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in a['pros'])}</ul>
+          <h3 style="margin:12px 0 6px;font-size:0.9rem;">Tradeoffs</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in a['cons'])}</ul>
         </div>
         <div class="card">
-          <h2 class="section-title">{esc(b['name'])} Tiers</h2>
+          <h2 class="section-title" style="margin-bottom:12px;">{esc(b['name'])} Tiers</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Plan</th><th>Max Subs</th><th>Note</th><th>Monthly</th><th>Annual</th></tr></thead>
+              <thead><tr><th>Plan</th><th class="num">Max Subs</th><th>Note</th><th class="price">Monthly</th><th class="num">Annual</th></tr></thead>
               <tbody>{plan_rows(b)}</tbody>
             </table>
           </div>
-          <h3 style="margin:16px 0 6px;font-size:0.95rem;">Strengths</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in b['pros'])}</ul>
-          <h3 style="margin:12px 0 6px;font-size:0.95rem;">Tradeoffs</h3>
-          <ul style="margin:0;padding-left:18px;color:var(--muted);">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
+          <h3 style="margin:16px 0 6px;font-size:0.9rem;">Strengths</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['pros'])}</ul>
+          <h3 style="margin:12px 0 6px;font-size:0.9rem;">Tradeoffs</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:0.86rem;">{''.join(f'<li>{esc(x)}</li>' for x in b['cons'])}</ul>
         </div>
       </div>
+      <p class="disclosure-note">
+        <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
+      </p>
     </section>
     """
     return render_layout(
@@ -496,20 +558,26 @@ def build_compare_page(
 
 def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
     items = "\n".join(
-        f"""<div class="card" style="margin-bottom:12px;">
-          <div class="mono" style="font-size:0.78rem;color:#a5b4fc;">{esc(e['date'])} &middot; {esc(e['type'].upper())}</div>
-          <h2 style="margin:4px 0 6px;font-size:1.05rem;">{esc(e['title'])}</h2>
-          <p style="margin:0;color:var(--muted);font-size:0.9rem;">{esc(e['details'])}</p>
+        f"""<div class="timeline-item">
+          <div class="timeline-meta">{esc(e['date'])} &middot; {esc(e['type'].upper())}</div>
+          <h2>{esc(e['title'])}</h2>
+          <p>{esc(e['details'])}</p>
         </div>"""
         for e in changelog.get("entries", [])
     )
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to CreatorStackCost Calculator</a></p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Updates</span>
+      </nav>
       <h1>Automated Pricing Verification Changelog</h1>
       <p>Our scheduled daily sync job checks official creator platform pricing pages and logs verified updates below.</p>
     </section>
-    <section class="section">{items}</section>
+    <section class="section">
+      <div class="timeline">{items}</div>
+    </section>
     """
     return render_layout(
         title=f"Live Updates & Pricing Changelog — {SITE_NAME}",
@@ -523,11 +591,15 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
 def build_disclosure_page(last_verified: str) -> str:
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to CreatorStackCost Calculator</a></p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Affiliate Disclosure</span>
+      </nav>
       <h1>Affiliate Disclosure &amp; Editorial Independence</h1>
     </section>
     <section class="section">
-      <div class="prose-card">
+      <div class="prose">
         <p><strong>{SITE_NAME}</strong> is an independent, free cost calculator funded through affiliate partnerships. In accordance with U.S. FTC 16 CFR Part 255 guidelines:</p>
         <ul>
           <li>Some outbound links to email and creator platforms are affiliate or referral links. If you subscribe through our links, we may earn a recurring commission at <strong>zero extra cost to you</strong>.</li>
@@ -550,11 +622,15 @@ def build_disclosure_page(last_verified: str) -> str:
 def build_privacy_page(last_verified: str) -> str:
     body = f"""
     <section class="hero">
-      <p style="margin:0 0 8px;"><a href="/">&larr; Back to CreatorStackCost Calculator</a></p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Calculator</a>
+        <span>/</span>
+        <span>Privacy Policy</span>
+      </nav>
       <h1>Privacy Policy (Zero Cookies, Zero PII)</h1>
     </section>
     <section class="section">
-      <div class="prose-card">
+      <div class="prose">
         <p><strong>{SITE_NAME}</strong> is a static website built for maximum privacy:</p>
         <ul>
           <li><strong>No accounts or forms:</strong> We never collect emails, names, or payment information.</li>
