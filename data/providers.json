@@ -9,12 +9,12 @@
       "category": "All-in-One",
       "txFeePct": 0.0,
       "includesCourses": true,
-      "billingModel": "Flat Contact Tiers • 0% Transaction Fee",
+      "billingModel": "Flat Contact Tiers \u2022 0% Transaction Fee",
       "pricingUrl": "https://systeme.io/pricing",
-      "perk": "$97/mo Unlimited contacts, funnels & courses • 0% sales fee",
+      "perk": "$97/mo Unlimited contacts, funnels & courses \u2022 0% sales fee",
       "bestFor": "Eliminating subscriber tier-shock with flat unlimited pricing",
       "pros": [
-        "Flat $97/mo Unlimited tier caps your bill forever—even at 100,000+ subscribers",
+        "Flat $97/mo Unlimited tier caps your bill forever\u2014even at 100,000+ subscribers",
         "0% platform transaction fees on digital products and courses",
         "Replaces email, sales funnels, course hosting, and affiliate management in one tool"
       ],
@@ -32,7 +32,7 @@
           "hasAutomations": true,
           "priceMonthly": 0.0,
           "priceAnnual": 0.0,
-          "note": "Up to 2k contacts • 3 funnels"
+          "note": "Up to 2k contacts \u2022 3 funnels"
         },
         {
           "id": "startup",
@@ -42,7 +42,7 @@
           "hasAutomations": true,
           "priceMonthly": 17.0,
           "priceAnnual": 14.0,
-          "note": "5k contacts • 10 funnels"
+          "note": "5k contacts \u2022 10 funnels"
         },
         {
           "id": "webinar",
@@ -52,7 +52,7 @@
           "hasAutomations": true,
           "priceMonthly": 47.0,
           "priceAnnual": 39.0,
-          "note": "10k contacts • Evergreen webinars"
+          "note": "10k contacts \u2022 Evergreen webinars"
         },
         {
           "id": "unlimited",
@@ -64,7 +64,8 @@
           "priceAnnual": 81.0,
           "note": "Unlimited contacts & courses"
         }
-      ]
+      ],
+      "priceFingerprint": "93f8fd3c70c6"
     },
     {
       "id": "kit",
@@ -76,7 +77,7 @@
       "includesCourses": false,
       "billingModel": "Active Subscriber Tiers + 3.5% Commerce Fee",
       "pricingUrl": "https://kit.com/pricing",
-      "perk": "Creator Network growth • Visual automations • Strong deliverability",
+      "perk": "Creator Network growth \u2022 Visual automations \u2022 Strong deliverability",
       "bestFor": "Professional creators who rely on visual email automations and tagging",
       "pros": [
         "Generous 10,000-subscriber free Newsletter plan (without automations)",
@@ -159,9 +160,9 @@
       "category": "Newsletter",
       "txFeePct": 0.0,
       "includesCourses": false,
-      "billingModel": "Subscriber Tiers • 0% Paid Subscription Cut",
+      "billingModel": "Subscriber Tiers \u2022 0% Paid Subscription Cut",
       "pricingUrl": "https://www.beehiiv.com/pricing",
-      "perk": "Built-in Ad Network & Boosts • 0% take-rate on paid subs",
+      "perk": "Built-in Ad Network & Boosts \u2022 0% take-rate on paid subs",
       "bestFor": "Media newsletters monetizing via sponsorships, Boosts, and paid subscriptions",
       "pros": [
         "0% platform take-rate on paid newsletter subscriptions (unlike Substack's 10%)",
@@ -170,7 +171,7 @@
       ],
       "cons": [
         "No native video course hosting or multi-step sales funnel builder",
-        "Ad Network and branding removal require Pro ($109–$299+/mo)"
+        "Ad Network and branding removal require Pro ($109\u2013$299+/mo)"
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
@@ -234,7 +235,8 @@
           "priceAnnual": 499.0,
           "note": "100k subs"
         }
-      ]
+      ],
+      "priceFingerprint": "add4bbdb49ab"
     },
     {
       "id": "mailerlite",
@@ -246,7 +248,7 @@
       "includesCourses": false,
       "billingModel": "Active Subscriber Tiers (Comfort / Power)",
       "pricingUrl": "https://www.mailerlite.com/pricing",
-      "perk": "Clean drag-and-drop editor • 0% digital product fee • Affordable 1k–10k",
+      "perk": "Clean drag-and-drop editor \u2022 0% digital product fee \u2022 Affordable 1k\u201310k",
       "bestFor": "Budget-conscious solo creators focused on clean newsletters & automations",
       "pros": [
         "Significantly cheaper than Kit and Mailchimp between 1,000 and 10,000 subs",
@@ -319,7 +321,8 @@
           "priceAnnual": 512.0,
           "note": "100k active subs"
         }
-      ]
+      ],
+      "priceFingerprint": "2f022e5f4ad1"
     },
     {
       "id": "getresponse",
@@ -329,9 +332,9 @@
       "category": "All-in-One",
       "txFeePct": 0.0,
       "includesCourses": true,
-      "billingModel": "List-Size Tiers (Starter / Creator) • 0% Course Fee",
+      "billingModel": "List-Size Tiers (Starter / Creator) \u2022 0% Course Fee",
       "pricingUrl": "https://www.getresponse.com/pricing",
-      "perk": "Email + AI Course Builder + Webinars • Unlimited sends",
+      "perk": "Email + AI Course Builder + Webinars \u2022 Unlimited sends",
       "bestFor": "Creators wanting strong email automation plus native courses and webinars",
       "pros": [
         "Unlimited monthly email sends on all paid plans with 18% annual discount",
@@ -434,7 +437,8 @@
           "priceAnnual": 441.98,
           "note": "100k subs"
         }
-      ]
+      ],
+      "priceFingerprint": "1e829c1b1ca1"
     },
     {
       "id": "mailchimp",
@@ -446,7 +450,7 @@
       "includesCourses": false,
       "billingModel": "Total Stored Contacts (Includes Unsubscribed) + Send Caps",
       "pricingUrl": "https://mailchimp.com/pricing/marketing/",
-      "perk": "Legacy benchmark • Huge integration ecosystem • Counts unsubscribed contacts",
+      "perk": "Legacy benchmark \u2022 Huge integration ecosystem \u2022 Counts unsubscribed contacts",
       "bestFor": "Traditional SMBs needing legacy e-commerce integrations (expensive for solo creators)",
       "pros": [
         "Connects natively to nearly every legacy e-commerce and CRM tool",
@@ -454,7 +458,7 @@
       ],
       "cons": [
         "Bills for unsubscribed and archived contacts unless manually cleaned",
-        "Monthly email send caps (10x–12x contact limit) + steep overage fees"
+        "Monthly email send caps (10x\u201312x contact limit) + steep overage fees"
       ],
       "pricingSource": "curated_verified_2026",
       "plans": [
@@ -518,7 +522,8 @@
           "priceAnnual": 900.0,
           "note": "100k stored contacts"
         }
-      ]
+      ],
+      "priceFingerprint": "1f67972ce8b9"
     },
     {
       "id": "kajabi",
@@ -530,7 +535,7 @@
       "includesCourses": true,
       "billingModel": "Premium All-in-One Tiers (Product & Contact Caps)",
       "pricingUrl": "https://kajabi.com/pricing",
-      "perk": "Polished courses, coaching, communities & mobile app • 0% fee",
+      "perk": "Polished courses, coaching, communities & mobile app \u2022 0% fee",
       "bestFor": "High-ticket coaches and course businesses with $10k+/mo revenue",
       "pros": [
         "Polished student portal, branded mobile app, and built-in community",
@@ -551,7 +556,7 @@
           "hasAutomations": true,
           "priceMonthly": 179.0,
           "priceAnnual": 143.0,
-          "note": "3 products • 10k contacts"
+          "note": "3 products \u2022 10k contacts"
         },
         {
           "id": "growth",
@@ -561,7 +566,7 @@
           "hasAutomations": true,
           "priceMonthly": 249.0,
           "priceAnnual": 199.0,
-          "note": "15 products • 25k contacts"
+          "note": "15 products \u2022 25k contacts"
         },
         {
           "id": "pro",
@@ -571,9 +576,10 @@
           "hasAutomations": true,
           "priceMonthly": 499.0,
           "priceAnnual": 399.0,
-          "note": "100 products • 100k contacts"
+          "note": "100 products \u2022 100k contacts"
         }
-      ]
+      ],
+      "priceFingerprint": "95f1ce79a261"
     }
   ]
 }
