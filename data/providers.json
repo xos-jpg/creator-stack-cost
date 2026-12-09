@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-08",
+  "lastVerified": "2026-12-09",
   "providers": [
     {
       "id": "systeme-io",
@@ -549,7 +549,7 @@
           "note": "100k stored contacts"
         }
       ],
-      "priceFingerprint": "1f67972ce8b9"
+      "priceFingerprint": "e3b0c44298fc"
     },
     {
       "id": "kajabi",
@@ -702,7 +702,8 @@
           "priceAnnual": 323.0,
           "note": "400k emails/mo + automations"
         }
-      ]
+      ],
+      "priceFingerprint": "9271bb3bdac0"
     },
     {
       "id": "substack",
