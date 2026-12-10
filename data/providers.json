@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-09",
+  "lastVerified": "2026-12-10",
   "providers": [
     {
       "id": "systeme-io",
@@ -66,7 +66,10 @@
           "note": "Unlimited contacts & courses"
         }
       ],
-      "priceFingerprint": "93f8fd3c70c6"
+      "priceFingerprint": "93f8fd3c70c6",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 8,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "kit",
@@ -152,7 +155,9 @@
           "priceAnnual": 566.0,
           "note": "100k active subs"
         }
-      ]
+      ],
+      "lastHttpStatus": 200,
+      "priceTokenCount": 1
     },
     {
       "id": "beehiiv",
@@ -239,7 +244,10 @@
           "note": "100k subs"
         }
       ],
-      "priceFingerprint": "add4bbdb49ab"
+      "priceFingerprint": "add4bbdb49ab",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 5,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "mailerlite",
@@ -336,7 +344,9 @@
           "note": "100k active subs"
         }
       ],
-      "priceFingerprint": "2f022e5f4ad1"
+      "priceFingerprint": "2f022e5f4ad1",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 2
     },
     {
       "id": "getresponse",
@@ -453,7 +463,10 @@
           "note": "100k subs"
         }
       ],
-      "priceFingerprint": "1e829c1b1ca1"
+      "priceFingerprint": "1e829c1b1ca1",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 3,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "mailchimp",
@@ -549,7 +562,9 @@
           "note": "100k stored contacts"
         }
       ],
-      "priceFingerprint": "e3b0c44298fc"
+      "priceFingerprint": "e3b0c44298fc",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 1
     },
     {
       "id": "kajabi",
@@ -606,7 +621,10 @@
           "note": "100 products \u2022 100k contacts"
         }
       ],
-      "priceFingerprint": "95f1ce79a261"
+      "priceFingerprint": "95f1ce79a261",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 17,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "brevo",
@@ -703,7 +721,10 @@
           "note": "400k emails/mo + automations"
         }
       ],
-      "priceFingerprint": "9271bb3bdac0"
+      "priceFingerprint": "9271bb3bdac0",
+      "lastHttpStatus": 200,
+      "priceTokenCount": 6,
+      "lastVerified": "2026-12-10"
     },
     {
       "id": "substack",
@@ -738,7 +759,11 @@
           "priceAnnual": 0.0,
           "note": "$0 base \u2022 10% paid-sub fee"
         }
-      ]
+      ],
+      "lastHttpStatus": 200,
+      "priceTokenCount": 12,
+      "lastVerified": "2026-12-10",
+      "priceFingerprint": "100b8fbefd75"
     }
   ]
 }
