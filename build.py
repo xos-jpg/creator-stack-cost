@@ -896,8 +896,17 @@ def main() -> int:
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /assets/*
   Cache-Control: public, max-age=86400
+/go/*
+  X-Robots-Tag: noindex, nofollow
 """,
     )
+    redirect_lines = [
+        f"/go/{k} {v['url']} 302"
+        for k, v in affiliates.items()
+        if not k.startswith("_") and isinstance(v, dict) and v.get("url")
+    ]
+    if redirect_lines:
+        write_page("_redirects", "\n".join(redirect_lines) + "\n")
 
     print(f"Built {len(urls)} pages into {DIST_DIR} (SITE_URL={SITE_URL})")
     return 0
