@@ -1,5 +1,5 @@
 {
-  "lastVerified": "2026-12-10",
+  "lastVerified": "2026-12-11",
   "providers": [
     {
       "id": "systeme-io",
@@ -69,7 +69,7 @@
       "priceFingerprint": "93f8fd3c70c6",
       "lastHttpStatus": 200,
       "priceTokenCount": 8,
-      "lastVerified": "2026-12-10"
+      "lastVerified": "2026-12-11"
     },
     {
       "id": "kit",
@@ -156,7 +156,7 @@
           "note": "100k active subs"
         }
       ],
-      "lastHttpStatus": 200,
+      "lastHttpStatus": 0,
       "priceTokenCount": 1
     },
     {
@@ -247,7 +247,7 @@
       "priceFingerprint": "add4bbdb49ab",
       "lastHttpStatus": 200,
       "priceTokenCount": 5,
-      "lastVerified": "2026-12-10"
+      "lastVerified": "2026-12-11"
     },
     {
       "id": "mailerlite",
@@ -466,7 +466,7 @@
       "priceFingerprint": "1e829c1b1ca1",
       "lastHttpStatus": 200,
       "priceTokenCount": 3,
-      "lastVerified": "2026-12-10"
+      "lastVerified": "2026-12-11"
     },
     {
       "id": "mailchimp",
@@ -564,7 +564,7 @@
       ],
       "priceFingerprint": "e3b0c44298fc",
       "lastHttpStatus": 200,
-      "priceTokenCount": 1
+      "priceTokenCount": 0
     },
     {
       "id": "kajabi",
@@ -624,7 +624,7 @@
       "priceFingerprint": "95f1ce79a261",
       "lastHttpStatus": 200,
       "priceTokenCount": 17,
-      "lastVerified": "2026-12-10"
+      "lastVerified": "2026-12-11"
     },
     {
       "id": "brevo",
@@ -724,7 +724,7 @@
       "priceFingerprint": "9271bb3bdac0",
       "lastHttpStatus": 200,
       "priceTokenCount": 6,
-      "lastVerified": "2026-12-10"
+      "lastVerified": "2026-12-11"
     },
     {
       "id": "substack",
@@ -760,7 +760,7 @@
           "note": "$0 base \u2022 10% paid-sub fee"
         }
       ],
-      "lastHttpStatus": 200,
+      "lastHttpStatus": 0,
       "priceTokenCount": 12,
       "lastVerified": "2026-12-10",
       "priceFingerprint": "100b8fbefd75"
