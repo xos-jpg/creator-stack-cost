@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Zero-dependency Static Site Generator for CreatorStackCost.
-Builds clean static HTML, sitemap.xml, robots.txt, and Cloudflare _headers into dist/.
+Builds clean static HTML, sitemap.xml, robots.txt, 404.html, and Cloudflare _headers/_redirects into dist/.
 
 Cloudflare Pages settings:
   Build command: python3 build.py
@@ -50,6 +50,75 @@ def esc(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
 
+def json_ld(payload: dict[str, Any]) -> str:
+    raw = json.dumps(payload, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{raw}</script>'
+
+
+def breadcrumb_schema(items: list[tuple[str, str]]) -> str:
+    return json_ld(
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": idx,
+                    "name": name,
+                    "item": f"{SITE_URL}{path}",
+                }
+                for idx, (name, path) in enumerate(items, start=1)
+            ],
+        }
+    )
+
+
+def faq_schema_block(faqs: list[tuple[str, str]]) -> str:
+    return json_ld(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": ans},
+                }
+                for q, ans in faqs
+            ],
+        }
+    )
+
+
+def render_faq_section(faqs: list[tuple[str, str]]) -> str:
+    items = "\n".join(
+        f"""<div class="faq-item">
+          <h3>{esc(q)}</h3>
+          <p>{esc(ans)}</p>
+        </div>"""
+        for q, ans in faqs
+    )
+    return f"""
+      <section class="faq-section">
+        <h2 class="section-title" style="margin-bottom:12px;">Frequently Asked Questions</h2>
+        <div class="faq-list">{items}</div>
+      </section>
+    """
+
+
+def render_related_section(title: str, links: list[tuple[str, str, str]]) -> str:
+    cards = "\n".join(
+        f'<a class="related-card" href="{esc(href)}"><strong>{esc(label)}</strong><span>{esc(meta)}</span></a>'
+        for label, meta, href in links
+    )
+    return f"""
+      <section class="related-section">
+        <h2 class="section-title">{esc(title)}</h2>
+        <div class="related-grid">{cards}</div>
+      </section>
+    """
+
+
 def load_data() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     providers = json.loads((DATA_DIR / "providers.json").read_text(encoding="utf-8"))
     tiers = json.loads((DATA_DIR / "tiers.json").read_text(encoding="utf-8"))
@@ -67,6 +136,7 @@ def render_layout(
     extra_head: str = "",
 ) -> str:
     canonical = f"{SITE_URL}{canonical_path}"
+    og_image = f"{SITE_URL}/assets/og-card.png"
     gsc_meta = (
         f'<meta name="google-site-verification" content="{esc(GOOGLE_SITE_VERIFICATION)}" />'
         if GOOGLE_SITE_VERIFICATION
@@ -88,10 +158,19 @@ def render_layout(
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}" />
   <link rel="canonical" href="{esc(canonical)}" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta property="og:site_name" content="{esc(SITE_NAME)}" />
   <meta property="og:title" content="{esc(title)}" />
   <meta property="og:description" content="{esc(description)}" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{esc(canonical)}" />
+  <meta property="og:image" content="{esc(og_image)}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{esc(title)}" />
+  <meta name="twitter:description" content="{esc(description)}" />
+  <meta name="twitter:image" content="{esc(og_image)}" />
   {gsc_meta}
   <link rel="stylesheet" href="/assets/styles.css" />
   {extra_head}
@@ -120,18 +199,26 @@ def render_layout(
     {body_html}
   </main>
   <footer class="site-footer">
-    <div class="container footer-row">
-      <div>
-        <strong>{SITE_NAME}</strong> &middot; Independent Creator Email, Newsletter &amp; Course Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
-        Prices and transaction fees are informational; always verify final billing terms on the provider's official checkout page.
+    <div class="container">
+      <div class="footer-row">
+        <div>
+          <strong>{SITE_NAME}</strong> &middot; Independent Creator Email, Newsletter &amp; Course Cost Index &middot; Verified <span class="mono">{esc(last_verified)}</span><br />
+          Prices and transaction fees are informational; always verify final billing terms on the provider's official checkout page.
+        </div>
+        <div class="footer-links">
+          <a href="/about/">About &amp; Methodology</a>
+          <a href="/contact/">Contact</a>
+          <a href="/updates/">Changelog</a>
+          <a href="/disclosure/">Affiliate Disclosure</a>
+          <a href="/privacy/">Privacy (No Cookies)</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="/about/">About &amp; Methodology</a>
-        <a href="/contact/">Contact</a>
-        <a href="/updates/">Changelog</a>
-        <a href="/disclosure/">Affiliate Disclosure</a>
-        <a href="/privacy/">Privacy (No Cookies)</a>
-        <a href="/sitemap.xml">Sitemap</a>
+      <div class="network-strip" aria-label="Sister Cost Calculators">
+        <span class="network-label">Sister Calculators:</span>
+        <a href="https://selfhost-cost.pages.dev/" target="_blank" rel="noopener">SelfHostCost (VPS &amp; Cloud)</a>
+        <span class="network-current">CreatorStackCost (Email &amp; Courses)</span>
+        <a href="https://voice-cost.pages.dev/" target="_blank" rel="noopener">VoiceCalc (AI Voice &amp; Video)</a>
       </div>
     </div>
   </footer>
@@ -174,7 +261,7 @@ def build_index(
     catalog_json = json.dumps(
         {"providers": providers, "tiers": tiers, "affiliates": affiliates},
         separators=(",", ":"),
-    )
+    ).replace("</", "<\\/")
 
     tier_items = "\n".join(
         f"""<a class="dir-item" href="/cost/{esc(t['slug'])}/" data-search="{esc((t['name'] + ' ' + t['summary'] + ' ' + t['category']).lower())}">
@@ -207,7 +294,7 @@ def build_index(
         for e in changelog.get("entries", [])[:3]
     )
 
-    schema = json.dumps(
+    schema = json_ld(
         {
             "@context": "https://schema.org",
             "@type": "WebApplication",
@@ -232,6 +319,7 @@ def build_index(
           <div class="panel-head">
             <h2 class="panel-title">1. Your Creator Stack</h2>
             <div class="panel-actions">
+              <button type="button" class="reset-btn" id="copy-md">Copy MD</button>
               <button type="button" class="reset-btn" id="copy-calc-link">Copy Link</button>
               <button type="button" class="reset-btn" id="reset-calc">Reset</button>
             </div>
@@ -276,7 +364,7 @@ def build_index(
         </aside>
 
         <div class="results-panel">
-          <div class="summary-strip" id="savings-banner">Calculating migration savings...</div>
+          <div class="summary-strip" id="savings-banner" aria-live="polite">Calculating migration savings...</div>
           <div class="verdict-grid" id="verdict-cards"></div>
 
           <div class="curve-card" id="curve-card" aria-label="Subscriber scaling cost curve">
@@ -353,12 +441,13 @@ def build_index(
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
-        extra_head=f'<script type="application/ld+json">{schema}</script>',
+        extra_head=schema,
     )
 
 
 def build_tier_page(
     t: dict[str, Any],
+    all_tiers: list[dict[str, Any]],
     providers: list[dict[str, Any]],
     affiliates: dict[str, Any],
     last_verified: str,
@@ -373,9 +462,12 @@ def build_tier_page(
         rows.append((total, base, tx, prov, plan, aff))
     rows.sort(key=lambda x: x[0])
 
+    annual_save = round((rows[-1][0] - rows[0][0]) * 12) if (len(rows) >= 2 and rows[-1][0] > rows[0][0]) else 0
+    winner_name = rows[0][3]["name"] if rows else "a qualifying platform"
+    winner_cost = rows[0][0] if rows else 0.0
+
     savings_html = ""
-    if len(rows) >= 2 and rows[-1][0] > rows[0][0]:
-        annual_save = round((rows[-1][0] - rows[0][0]) * 12)
+    if annual_save > 0:
         savings_html = f"""
         <div class="summary-strip">
           <div>
@@ -403,10 +495,40 @@ def build_tier_page(
           <td class="num mono">${base:.0f}/mo</td>
           <td class="num mono">{f"+${tx:.0f}" if tx > 0 else "0%"}</td>
           <td class="price">${total:.0f}<span class="price-unit">/mo</span></td>
-          <td><a class="btn-row" href="{esc(aff['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+          <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
         </tr>"""
         for i, (total, base, tx, prov, plan, aff) in enumerate(rows)
     )
+
+    faqs = [
+        (
+            f"What is the cheapest creator platform for {t['name']}?",
+            f"At {t['subscribers']:,} subscribers (${t['monthlySales']:,}/mo sales, {t['courses']} courses), {winner_name} currently ranks lowest at ${winner_cost:.0f}/mo all-in.",
+        ),
+        (
+            f"How much can creators save by migrating at {t['subscribers']:,} subscribers?",
+            f"Switching from the highest-cost qualifying platform to {winner_name} saves roughly ${annual_save:,}/year at this tier."
+            if annual_save > 0
+            else f"Compare monthly vs annual billing and commerce fees in the calculator to minimize lock-in at {t['subscribers']:,} subscribers.",
+        ),
+        (
+            f"What should I watch out for when scaling to {t['subscribers']:,} subscribers?",
+            t["migrationTip"],
+        ),
+    ]
+
+    siblings = [x for x in all_tiers if x["slug"] != t["slug"]][:3]
+    top_ids = [prov["id"] for _, _, _, prov, _, _ in rows[:3]]
+    pair_links: list[tuple[str, str, str]] = []
+    for p1, p2 in itertools.combinations(providers, 2):
+        if p1["id"] in top_ids or p2["id"] in top_ids:
+            pair_links.append((f"{p1['name']} vs {p2['name']}", "Head-to-head creator pricing", f"/compare/{p1['id']}-vs-{p2['id']}/"))
+        if len(pair_links) >= 3:
+            break
+    related_links = [
+        (s["name"], f"{s['subscribers']:,} subs · {s['category']}", f"/cost/{s['slug']}/")
+        for s in siblings
+    ] + pair_links
 
     calc_qs = urlencode({
         "subs": t["subscribers"],
@@ -465,23 +587,29 @@ def build_tier_page(
           <tbody>{tr_html}</tbody>
         </table>
       </div>
+      {render_faq_section(faqs)}
+      {render_related_section("Related Tier Guides & Comparisons", related_links)}
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
     </section>
     """
+    extra = breadcrumb_schema([("Calculator", "/"), ("Subscriber Tiers", "/#tiers"), (t["name"], f"/cost/{t['slug']}/")]) + faq_schema_block(faqs)
     return render_layout(
         title=f"{t['name']} (2026) — {SITE_NAME}",
         description=t["summary"],
         canonical_path=f"/cost/{t['slug']}/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=extra,
     )
 
 
 def build_compare_page(
     a: dict[str, Any],
     b: dict[str, Any],
+    providers: list[dict[str, Any]],
+    tiers: list[dict[str, Any]],
     affiliates: dict[str, Any],
     last_verified: str,
 ) -> str:
@@ -533,27 +661,6 @@ def build_compare_page(
             f"For {a['name']}: {a.get('billingTrap', a['billingModel'])}. For {b['name']}: {b.get('billingTrap', b['billingModel'])}.",
         ),
     ]
-    faq_schema = json.dumps(
-        {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            "mainEntity": [
-                {
-                    "@type": "Question",
-                    "name": q,
-                    "acceptedAnswer": {"@type": "Answer", "text": ans},
-                }
-                for q, ans in faqs
-            ],
-        }
-    )
-    faq_html = "\n".join(
-        f"""<div class="faq-item">
-          <h3>{esc(q)}</h3>
-          <p>{esc(ans)}</p>
-        </div>"""
-        for q, ans in faqs
-    )
 
     def plan_rows(prov: dict[str, Any]) -> str:
         rows_out = []
@@ -563,6 +670,19 @@ def build_compare_page(
                 f"<tr><td class='mono'>{esc(p['name'])}</td><td class='num mono'>{cap_str}</td><td class='mono'>{esc(p.get('note', ''))}</td><td class='price'>${p['priceMonthly']:.0f}</td><td class='num mono'>${p['priceAnnual']:.0f}</td></tr>"
             )
         return "\n".join(rows_out)
+
+    other_pairs: list[tuple[str, str, str]] = []
+    for p1, p2 in itertools.combinations(providers, 2):
+        if {p1["id"], p2["id"]} == {a["id"], b["id"]}:
+            continue
+        if a["id"] in (p1["id"], p2["id"]) or b["id"] in (p1["id"], p2["id"]):
+            other_pairs.append((f"{p1['name']} vs {p2['name']}", "Platform pricing comparison", f"/compare/{p1['id']}-vs-{p2['id']}/"))
+        if len(other_pairs) >= 4:
+            break
+    guide_links = [
+        (tr["name"], f"{tr['subscribers']:,} subs · {tr['category']}", f"/cost/{tr['slug']}/")
+        for tr in tiers[:2]
+    ]
 
     body = f"""
     <section class="hero">
@@ -608,8 +728,8 @@ def build_compare_page(
             <tr><td><strong>50,000 Subscribers</strong></td><td class="mono">{fmt_price(cost_a50)}</td><td class="mono">{fmt_price(cost_b50)}</td></tr>
             <tr>
               <td><strong>Official Plans</strong></td>
-              <td><a class="btn-row" href="{esc(aff_a['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
-              <td><a class="btn-row" href="{esc(aff_b['url'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="/go/{esc(a['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a></td>
+              <td><a class="btn-row" href="/go/{esc(b['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a></td>
             </tr>
           </tbody>
         </table>
@@ -644,23 +764,22 @@ def build_compare_page(
         </div>
       </div>
 
-      <section class="faq-section">
-        <h2 class="section-title" style="margin-bottom:12px;">Frequently Asked Questions</h2>
-        <div class="faq-list">{faq_html}</div>
-      </section>
+      {render_faq_section(faqs)}
+      {render_related_section("Related Comparisons & Tier Guides", other_pairs + guide_links)}
 
       <p class="disclosure-note">
         <strong>Affiliate Disclosure:</strong> Some outbound links earn a commission at zero extra cost to you. <a href="/disclosure/">Read full disclosure</a>.
       </p>
     </section>
     """
+    extra = breadcrumb_schema([("Calculator", "/"), ("Comparisons", "/#comparisons"), (f"{a['name']} vs {b['name']}", f"/compare/{a['id']}-vs-{b['id']}/")]) + faq_schema_block(faqs)
     return render_layout(
         title=f"{a['name']} vs {b['name']} Pricing & Fees (2026) — {SITE_NAME}",
         description=f"Compare {a['name']} ({fmt_price(cost_a10)} at 10k subs) vs {b['name']} ({fmt_price(cost_b10)} at 10k subs) across subscriber curves, transaction fees, and courses.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
-        extra_head=f'<script type="application/ld+json">{faq_schema}</script>',
+        extra_head=extra,
     )
 
 
@@ -693,6 +812,7 @@ def build_updates_page(changelog: dict[str, Any], last_verified: str) -> str:
         canonical_path="/updates/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Updates", "/updates/")]),
     )
 
 
@@ -724,6 +844,7 @@ def build_disclosure_page(last_verified: str) -> str:
         canonical_path="/disclosure/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Affiliate Disclosure", "/disclosure/")]),
     )
 
 
@@ -767,6 +888,7 @@ def build_about_page(last_verified: str, provider_count: int) -> str:
         canonical_path="/about/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("About & Methodology", "/about/")]),
     )
 
 
@@ -804,6 +926,7 @@ def build_contact_page(last_verified: str) -> str:
         canonical_path="/contact/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Contact", "/contact/")]),
     )
 
 
@@ -835,6 +958,30 @@ def build_privacy_page(last_verified: str) -> str:
         canonical_path="/privacy/",
         body_html=body,
         last_verified=last_verified,
+        extra_head=breadcrumb_schema([("Calculator", "/"), ("Privacy Policy", "/privacy/")]),
+    )
+
+
+def build_404_page(last_verified: str) -> str:
+    body = """
+    <section class="error-page">
+      <div class="kicker">404 &middot; Page Not Found</div>
+      <h1>That pricing tier or comparison moved</h1>
+      <p>Use the interactive calculator to compare subscriber brackets and commerce fees across all 9 creator platforms.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" style="width:auto;" href="/#calculator">Open Calculator</a>
+        <a class="btn-secondary" href="/#tiers">Subscriber Tiers</a>
+        <a class="btn-secondary" href="/#comparisons">Comparisons</a>
+      </div>
+    </section>
+    """
+    return render_layout(
+        title=f"Page Not Found — {SITE_NAME}",
+        description=f"The requested page could not be found on {SITE_NAME}.",
+        canonical_path="/404.html",
+        body_html=body,
+        last_verified=last_verified,
+        extra_head='<meta name="robots" content="noindex" />',
     )
 
 
@@ -861,12 +1008,12 @@ def main() -> int:
     for t in tiers:
         path = f"/cost/{t['slug']}/"
         urls.append(path)
-        write_page(f"cost/{t['slug']}/index.html", build_tier_page(t, providers, affiliates, last_verified))
+        write_page(f"cost/{t['slug']}/index.html", build_tier_page(t, tiers, providers, affiliates, last_verified))
 
     for a, b in itertools.combinations(providers, 2):
         path = f"/compare/{a['id']}-vs-{b['id']}/"
         urls.append(path)
-        write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, affiliates, last_verified))
+        write_page(f"compare/{a['id']}-vs-{b['id']}/index.html", build_compare_page(a, b, providers, tiers, affiliates, last_verified))
 
     for static_path, builder in [
         ("/about/", build_about_page(last_verified, len(providers))),
@@ -877,6 +1024,8 @@ def main() -> int:
     ]:
         urls.append(static_path)
         write_page(f"{static_path.strip('/')}/index.html", builder)
+
+    write_page("404.html", build_404_page(last_verified))
 
     sitemap_items = "\n".join(
         f"  <url><loc>{esc(SITE_URL + u)}</loc><lastmod>{esc(last_verified)}</lastmod></url>"

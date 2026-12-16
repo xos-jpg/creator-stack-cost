@@ -73,6 +73,7 @@
 
   const catalog = JSON.parse(dataEl.textContent);
   let activeSlug = "10000-subscribers";
+  let latestMatches = [];
 
   const chipContainer = document.getElementById("tier-chips");
   const subsInput = document.getElementById("min-subs");
@@ -83,6 +84,8 @@
   const billingButtons = document.querySelectorAll("[data-billing-val]");
   const resetBtn = document.getElementById("reset-calc");
   const copyLinkBtn = document.getElementById("copy-calc-link");
+  const copyMdBtn = document.getElementById("copy-md");
+  const goHref = (m) => (window.location.protocol === "file:" ? m.aff.url : `/go/${m.provider.id}`);
 
   const subsVal = document.getElementById("subs-val");
   const salesVal = document.getElementById("sales-val");
@@ -256,7 +259,7 @@
       });
     });
 
-    curveSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" role="img" aria-label="Monthly cost scaling from 1k to 50k subscribers">${gridSvg}${markerSvg}${linesSvg}${xAxisSvg}</svg>`;
+    curveSvgWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Monthly cost scaling from 1k to 50k subscribers">${gridSvg}${markerSvg}${linesSvg}${xAxisSvg}</svg>`;
     curveLegend.innerHTML = series
       .map(({ prov }) => `<span class="legend-item"><span class="legend-dot" style="background:${prov.accent}"></span>${prov.name}</span>`)
       .join("");
@@ -313,7 +316,7 @@
           </div>
           <div class="verdict-perk">${match.provider.perk}</div>
         </div>
-        <a class="${btnClass}" href="${match.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${match.aff.ctaLabel}</a>
+        <a class="${btnClass}" href="${goHref(match)}" target="_blank" rel="nofollow sponsored noopener noreferrer">${match.aff.ctaLabel}</a>
       </div>
     `;
   }
@@ -328,6 +331,9 @@
     subsVal.textContent = `${subs.toLocaleString()} subs`;
     salesVal.textContent = `$${sales.toLocaleString()}/mo`;
     coursesVal.textContent = courses === 0 ? "None (Email only)" : `${courses} course${courses > 1 ? "s" : ""}`;
+    subsInput.setAttribute("aria-valuetext", `${subs.toLocaleString()} subscribers`);
+    salesInput.setAttribute("aria-valuetext", `$${sales.toLocaleString()} per month`);
+    coursesInput.setAttribute("aria-valuetext", `${courses} courses`);
 
     const matches = [];
     catalog.providers.forEach((prov) => {
@@ -358,6 +364,7 @@
     });
 
     matches.sort((a, b) => a.totalCost - b.totalCost);
+    latestMatches = matches;
 
     const lowest = matches.length ? matches[0] : null;
     const highest = matches.length > 1 ? matches[matches.length - 1] : null;
@@ -435,7 +442,7 @@
             <td class="num mono">$${m.baseCost.toFixed(0)}/mo</td>
             <td class="num mono">${feeText}</td>
             <td class="price">$${m.totalCost.toFixed(0)}<span class="price-unit">/mo</span></td>
-            <td><a class="btn-row" href="${m.aff.url}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a></td>
+            <td><a class="btn-row" href="${goHref(m)}" target="_blank" rel="nofollow sponsored noopener noreferrer">${m.aff.ctaLabel}</a></td>
           </tr>
         `;
       })
@@ -458,7 +465,38 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(window.location.href).then(() => {
           copyLinkBtn.textContent = "Copied";
-          setTimeout(() => { copyLinkBtn.textContent = "Copy Link"; }, 1800);
+          copyLinkBtn.classList.add("copy-feedback");
+          setTimeout(() => {
+            copyLinkBtn.textContent = "Copy Link";
+            copyLinkBtn.classList.remove("copy-feedback");
+          }, 1800);
+        }).catch(() => {});
+      }
+    });
+  }
+
+  if (copyMdBtn) {
+    copyMdBtn.addEventListener("click", () => {
+      syncUrlState();
+      const rows = latestMatches.slice(0, 5).map(
+        (m) => `| ${m.provider.name} | ${m.plan.name} | $${m.baseCost.toFixed(0)}/mo | ${m.txFee > 0 ? `+$${m.txFee.toFixed(0)}` : "0%"} | $${m.totalCost.toFixed(0)}/mo |`
+      );
+      const md = [
+        `### CreatorStackCost (${Number(subsInput.value).toLocaleString()} subs, $${Number(salesInput.value).toLocaleString()}/mo sales, ${coursesInput.value} courses, ${billingSelect.value})`,
+        `| Platform | Plan | Base | Sales Fee | All-In |`,
+        `| :--- | :--- | ---: | ---: | ---: |`,
+        ...rows,
+        ``,
+        `Compare live: ${window.location.href}`,
+      ].join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md).then(() => {
+          copyMdBtn.textContent = "Copied MD";
+          copyMdBtn.classList.add("copy-feedback");
+          setTimeout(() => {
+            copyMdBtn.textContent = "Copy MD";
+            copyMdBtn.classList.remove("copy-feedback");
+          }, 1800);
         }).catch(() => {});
       }
     });
