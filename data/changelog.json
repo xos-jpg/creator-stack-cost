@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "date": "2026-12-22",
+      "type": "pricing_diff",
+      "title": "GetResponse pricing page tokens changed",
+      "details": "Detected updated public price tokens on https://www.getresponse.com/pricing (HTTP 200). Review tiers if needed."
+    },
+    {
       "date": "2026-12-08",
       "type": "expansion",
       "title": "Added Brevo (Volume-Based), Substack (10% Fee Benchmark) & Visual Cost Curves",
