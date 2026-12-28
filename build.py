@@ -294,6 +294,72 @@ def build_index(
         for e in changelog.get("entries", [])[:3]
     )
 
+    # SSR default stack (10,000 subs, $1,500/mo sales, 1 course)
+    ssr_matches = []
+    for prov in providers:
+        res = cheapest_plan_for(prov, 10000, 1500, 1, "All")
+        if res:
+            pl, base, tx, tot = res
+            ssr_matches.append((tot, base, tx, prov, pl, affiliates.get(prov["id"], {"url": "#", "ctaLabel": "View Plan →"})))
+    ssr_matches.sort(key=lambda x: x[0])
+    ssr_low = ssr_matches[0] if ssr_matches else None
+    ssr_high = ssr_matches[-1] if len(ssr_matches) > 1 else None
+    ssr_save_yr = round((ssr_high[0] - ssr_low[0]) * 12) if (ssr_low and ssr_high and ssr_high[0] > ssr_low[0]) else 0
+    ssr_banner = (
+        f'<div><div class="summary-main"><strong>10,000 Subscribers</strong> + $1,500/mo sales + 1 course</div>'
+        f'<div class="summary-sub">Switching from {esc(ssr_high[3]["name"])} (${ssr_high[0]:.0f}/mo) to {esc(ssr_low[3]["name"])} (${ssr_low[0]:.0f}/mo)</div></div>'
+        f'<div class="savings-pill">Save ~${ssr_save_yr:,}/yr</div>'
+        if ssr_low and ssr_high
+        else "Calculating migration savings..."
+    )
+    ssr_mobile_jump = (
+        f'<a class="mobile-jump" href="#results-anchor"><span>Cheapest at 10k: <strong>{esc(ssr_low[3]["name"])}</strong> ${ssr_low[0]:.0f}/mo</span><span class="mj-cta">Jump to Verdict &darr;</span></a>'
+        if ssr_low
+        else ""
+    )
+    ssr_rows_html = "\n".join(
+        f"""<tr>
+          <td class="col-prov">
+            <div class="prov-cell">
+              <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
+              <div>
+                <strong>{esc(prov['name'])}</strong>{'<span class="tag tag-best">Lowest All-In</span>' if i == 0 else ('<span class="tag tag-accent">0% Fee</span>' if prov.get('txFeePct', 0) == 0 else '')}
+                <div class="prov-sub">{esc(prov['perk'])}</div>
+                {f'<div class="prov-trap">Note: {esc(prov["billingTrap"])}</div>' if prov.get('billingTrap') else ''}
+              </div>
+            </div>
+          </td>
+          <td class="mono td-plan">{esc(pl['name'])}</td>
+          <td class="num mono">{'Unlimited' if pl['maxSubs'] >= 200000 else f"{pl['maxSubs']:,}"}</td>
+          <td class="num mono">${base:.0f}/mo</td>
+          <td class="num mono">{f"+${tx:.0f}" if tx > 0 else "0%"}</td>
+          <td class="price">${tot:.0f}<span class="price-unit">/mo</span></td>
+          <td><a class="btn-row" href="/go/{esc(prov['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff['ctaLabel'])}</a></td>
+        </tr>"""
+        for i, (tot, base, tx, prov, pl, aff) in enumerate(ssr_matches)
+    )
+
+    home_faqs = [
+        (
+            "What is the cheapest email marketing platform for 10,000 subscribers?",
+            f"Including $1,500/mo in digital product sales and 1 course, {ssr_low[3]['name']} ({ssr_low[4]['name']}) currently ranks lowest at ${ssr_low[0]:.0f}/mo all-in. Without courses, email-volume tools like Brevo can be cheaper if you send infrequently."
+            if ssr_low
+            else "All-in-one 0%-fee platforms like Systeme.io dramatically undercut subscriber-metered ESPs past 10k subscribers.",
+        ),
+        (
+            "Which creator platforms charge 0% transaction fees on digital products?",
+            "Systeme.io and Kajabi charge 0% platform sales fees (you only pay standard Stripe/PayPal processing). By contrast, Kit takes 3.5% on commerce sales and Substack takes 10% on paid subscriptions.",
+        ),
+        (
+            "Why do email costs jump suddenly at 1,000, 5,000, and 10,000 subscribers?",
+            "Most legacy ESPs (Mailchimp, Kit, Beehiiv, MailerLite) step you into the next bracket the instant you add 1 subscriber over the cap — and several bill for unsubscribed or duplicate contacts unless pruned.",
+        ),
+        (
+            "How does Brevo email-volume pricing compare to subscriber-based plans?",
+            "Brevo lets you store unlimited contacts and bills strictly per email sent. We normalize Brevo assuming a weekly newsletter cadence (~4 emails per subscriber per month) so comparisons stay apples-to-apples.",
+        ),
+    ]
+
     schema = json_ld(
         {
             "@context": "https://schema.org",
@@ -304,13 +370,14 @@ def build_index(
             "operatingSystem": "Web",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         }
-    )
+    ) + faq_schema_block(home_faqs)
 
     body = f"""
     <section class="hero hero-compact">
       <div class="kicker">Updated {esc(last_verified)} &middot; {len(providers)} Platforms &middot; {len(tiers)} Tier Guides &middot; {len(pairs)} Comparisons</div>
       <h1>Creator Email, Newsletter &amp; Course Cost Calculator</h1>
       <p>Slide your subscriber count, digital product or paid-newsletter revenue, and courses to compare all-in monthly costs across <strong>Systeme.io, Kit, Beehiiv, MailerLite, Brevo, Substack, GetResponse, Mailchimp, and Kajabi</strong>.</p>
+      {ssr_mobile_jump}
     </section>
 
     <section class="section" id="calculator">
@@ -329,7 +396,7 @@ def build_index(
 
           <div class="controls-stack">
             <div class="control">
-              <label for="min-subs">Active Subscribers <span id="subs-val">10,000 subs</span></label>
+              <label for="min-subs">Active Subscribers <span class="num-input-wrap"><input id="min-subs-num" class="num-input" type="number" min="250" max="100000" step="250" value="10000" aria-label="Exact active subscribers" /><span id="subs-val" style="display:none">10,000 subs</span><small style="color:var(--muted)">subs</small></span></label>
               <input id="min-subs" type="range" min="250" max="100000" step="250" value="10000" />
             </div>
             <div class="control">
@@ -363,8 +430,8 @@ def build_index(
           </div>
         </aside>
 
-        <div class="results-panel">
-          <div class="summary-strip" id="savings-banner" aria-live="polite">Calculating migration savings...</div>
+        <div class="results-panel" id="results-anchor">
+          <div class="summary-strip" id="savings-banner" aria-live="polite">{ssr_banner}</div>
           <div class="verdict-grid" id="verdict-cards"></div>
 
           <div class="curve-card" id="curve-card" aria-label="Subscriber scaling cost curve">
@@ -395,7 +462,7 @@ def build_index(
                   <th>Action</th>
                 </tr>
               </thead>
-              <tbody id="results-body"></tbody>
+              <tbody id="results-body">{ssr_rows_html}</tbody>
             </table>
           </div>
           <p class="disclosure-note">
@@ -433,11 +500,13 @@ def build_index(
       <ul class="updates-list">{recent_updates}</ul>
     </section>
 
+    {render_faq_section(home_faqs)}
+
     <script id="catalog-data" type="application/json">{catalog_json}</script>
     """
     return render_layout(
-        title=f"{SITE_NAME} — Creator Email, Newsletter & Course Pricing Calculator (Systeme.io, Kit, Beehiiv, Brevo)",
-        description="Compare true subscriber-tier pricing, email-volume tiers, and hidden transaction fees across Systeme.io, Kit, Beehiiv, MailerLite, Brevo, Substack, GetResponse, Mailchimp, and Kajabi.",
+        title="Email Marketing Pricing Calculator: Save $1,000+/yr (2026)",
+        description="Compare true subscriber-tier prices & hidden sales fees across Systeme.io, Kit, Beehiiv, MailerLite, Brevo, Substack, Mailchimp & Kajabi.",
         canonical_path="/",
         body_html=body,
         last_verified=last_verified,
@@ -480,7 +549,7 @@ def build_tier_page(
 
     tr_html = "\n".join(
         f"""<tr>
-          <td>
+          <td class="col-prov">
             <div class="prov-cell">
               <span class="prov-badge" style="background:{esc(prov['accent'])}">{esc(prov['badge'])}</span>
               <div>
@@ -490,7 +559,7 @@ def build_tier_page(
               </div>
             </div>
           </td>
-          <td class="mono">{esc(plan['name'])}</td>
+          <td class="mono td-plan">{esc(plan['name'])}</td>
           <td class="num mono">{'Unlimited' if plan['maxSubs'] >= 200000 else f"{plan['maxSubs']:,}"}</td>
           <td class="num mono">${base:.0f}/mo</td>
           <td class="num mono">{f"+${tx:.0f}" if tx > 0 else "0%"}</td>
@@ -595,9 +664,12 @@ def build_tier_page(
     </section>
     """
     extra = breadcrumb_schema([("Calculator", "/"), ("Subscriber Tiers", "/#tiers"), (t["name"], f"/cost/{t['slug']}/")]) + faq_schema_block(faqs)
+    tier_title = f"{t['shortLabel']} Email Cost: From ${winner_cost:.0f}/mo (2026)"
+    if len(tier_title) > 60:
+        tier_title = f"{t['shortLabel']} Pricing (2026) — {SITE_NAME}"
     return render_layout(
-        title=f"{t['name']} (2026) — {SITE_NAME}",
-        description=t["summary"],
+        title=tier_title,
+        description=f"{t['summary'][:150]}",
         canonical_path=f"/cost/{t['slug']}/",
         body_html=body,
         last_verified=last_verified,
@@ -696,6 +768,22 @@ def build_compare_page(
       <div class="kicker">Head-to-Head Comparison &middot; Updated {esc(last_verified)}</div>
       <h1>{esc(a['name'])} vs {esc(b['name'])} Pricing (2026)</h1>
       <p>Side-by-side comparison of subscriber tiers, hidden billing traps, transaction fees, and course hosting. At 10,000 subscribers, <strong>{esc(cheaper_10k)}</strong> delivers the lower base monthly price.</p>
+      <div class="compare-verdict">
+        <div class="cv-card{' winner' if (cost_a10 or 999999) <= (cost_b10 or 999999) else ''}">
+          <div>
+            <div class="cv-head"><strong>{esc(a['name'])}{' <span class="tag tag-best">Cheaper @ 10k</span>' if (cost_a10 or 999999) <= (cost_b10 or 999999) else ''}</strong><span class="cv-price">{esc(fmt_price(cost_a10))}</span></div>
+            <div class="cv-meta">10k subs base &middot; {fee_a_pct:.1f}% sales fee</div>
+          </div>
+          <a class="{'btn-primary' if (cost_a10 or 999999) <= (cost_b10 or 999999) else 'btn-secondary'}" href="/go/{esc(a['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_a['ctaLabel'])}</a>
+        </div>
+        <div class="cv-card{' winner' if (cost_b10 or 999999) < (cost_a10 or 999999) else ''}">
+          <div>
+            <div class="cv-head"><strong>{esc(b['name'])}{' <span class="tag tag-best">Cheaper @ 10k</span>' if (cost_b10 or 999999) < (cost_a10 or 999999) else ''}</strong><span class="cv-price">{esc(fmt_price(cost_b10))}</span></div>
+            <div class="cv-meta">10k subs base &middot; {fee_b_pct:.1f}% sales fee</div>
+          </div>
+          <a class="{'btn-primary' if (cost_b10 or 999999) < (cost_a10 or 999999) else 'btn-secondary'}" href="/go/{esc(b['id'])}" target="_blank" rel="nofollow sponsored noopener noreferrer">{esc(aff_b['ctaLabel'])}</a>
+        </div>
+      </div>
       <div class="stat-strip">
         <div class="stat-cell"><span class="stat-label">At 1,000 Subs</span><span class="stat-val">{esc(winner_label(cost_a1, cost_b1))}</span></div>
         <div class="stat-cell"><span class="stat-label">At 10,000 Subs</span><span class="stat-val">{esc(winner_label(cost_a10, cost_b10))}</span></div>
@@ -774,8 +862,8 @@ def build_compare_page(
     """
     extra = breadcrumb_schema([("Calculator", "/"), ("Comparisons", "/#comparisons"), (f"{a['name']} vs {b['name']}", f"/compare/{a['id']}-vs-{b['id']}/")]) + faq_schema_block(faqs)
     return render_layout(
-        title=f"{a['name']} vs {b['name']} Pricing & Fees (2026) — {SITE_NAME}",
-        description=f"Compare {a['name']} ({fmt_price(cost_a10)} at 10k subs) vs {b['name']} ({fmt_price(cost_b10)} at 10k subs) across subscriber curves, transaction fees, and courses.",
+        title=f"{a['name']} vs {b['name']} Pricing (2026): 10k Subs",
+        description=f"{a['name']} ({fmt_price(cost_a10)}, {fee_a_pct:.1f}% fee) vs {b['name']} ({fmt_price(cost_b10)}, {fee_b_pct:.1f}% fee) at 1k–50k subs. Winner: {cheaper_10k}.",
         canonical_path=f"/compare/{a['id']}-vs-{b['id']}/",
         body_html=body,
         last_verified=last_verified,
@@ -1035,6 +1123,7 @@ def main() -> int:
         "sitemap.xml",
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n',
     )
+    write_page("025dd537fd5b2146a26c76c8871eb854.txt", "025dd537fd5b2146a26c76c8871eb854")
     write_page("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n")
     write_page(
         "_headers",

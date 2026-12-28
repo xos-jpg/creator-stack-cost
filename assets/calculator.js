@@ -77,6 +77,7 @@
 
   const chipContainer = document.getElementById("tier-chips");
   const subsInput = document.getElementById("min-subs");
+  const subsNumInput = document.getElementById("min-subs-num");
   const salesInput = document.getElementById("monthly-sales");
   const coursesInput = document.getElementById("min-courses");
   const catSelect = document.getElementById("provider-category");
@@ -328,6 +329,7 @@
     const catFilter = catSelect.value;
     const billing = billingSelect.value;
 
+    if (subsNumInput && document.activeElement !== subsNumInput) subsNumInput.value = String(subs);
     subsVal.textContent = `${subs.toLocaleString()} subs`;
     salesVal.textContent = `$${sales.toLocaleString()}/mo`;
     coursesVal.textContent = courses === 0 ? "None (Email only)" : `${courses} course${courses > 1 ? "s" : ""}`;
@@ -427,7 +429,7 @@
         const feeText = m.txFee > 0 ? `+$${m.txFee.toFixed(0)} (${(m.provider.txFeePct * 100).toFixed(1)}%)` : "0%";
         return `
           <tr>
-            <td>
+            <td class="col-prov">
               <div class="prov-cell">
                 <span class="prov-badge" style="background:${m.provider.accent}">${m.provider.badge}</span>
                 <div>
@@ -437,7 +439,7 @@
                 </div>
               </div>
             </td>
-            <td class="mono">${m.plan.name}</td>
+            <td class="mono td-plan">${m.plan.name}</td>
             <td class="num mono">${m.plan.maxSubs >= 200000 ? "Unlimited" : m.plan.maxSubs.toLocaleString()}</td>
             <td class="num mono">$${m.baseCost.toFixed(0)}/mo</td>
             <td class="num mono">${feeText}</td>
@@ -507,6 +509,17 @@
       billingSelect.value = "monthly";
       billingButtons.forEach((b) => b.classList.toggle("active", b.getAttribute("data-billing-val") === "monthly"));
       applyTier("10000-subscribers");
+      renderChips();
+      renderResults();
+      syncUrlState();
+    });
+  }
+
+  if (subsNumInput) {
+    subsNumInput.addEventListener("input", () => {
+      const n = Math.max(250, Math.min(100000, Number(subsNumInput.value) || 10000));
+      subsInput.value = String(n);
+      activeSlug = "";
       renderChips();
       renderResults();
       syncUrlState();
